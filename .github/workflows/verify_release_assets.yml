@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: release tag to check, for example v0.1.15
+        description: release tag to check, for example v1.0.0
         required: true
 
 permissions:

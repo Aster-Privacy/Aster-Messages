@@ -15,7 +15,7 @@ We read every report within 48 hours and aim to fix critical vulnerabilities wit
 This policy covers all Aster products and infrastructure, including:
 
 - Aster Messages, the Android app in this repository.
-- Aster Mail at [astermail.org](https://astermail.org).
+- Aster Mail at [aster.me](https://aster.me).
 - All repositories under [github.com/Aster-Privacy](https://github.com/Aster-Privacy).
 
 ## Safe harbor
