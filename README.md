@@ -10,7 +10,11 @@ You don't need an account. Install the app from [Google Play](https://play.googl
 
 Aster Messages keeps your texts in your phone's own message store, the same place Android already keeps them. Switching to the app doesn't copy or move anything, and if you switch away later, every conversation stays where it was. A text goes from your phone to your carrier and nowhere else.
 
-The app goes online only for features you choose, such as link previews, business logos, chat wallpapers, and the optional sign-in that lets your [Aster Mail](https://astermail.org) theme follow you between apps. Link previews and business logos are off by default.
+The app goes online only for features you choose:
+
+- Signing in to an [Aster Mail](https://astermail.org) account or creating one, so your theme follows you between apps. Creating an account, and sometimes signing in, also loads a Cloudflare Turnstile check.
+- Business logos and link previews, which are both off by default.
+- Chat wallpapers from `aster-wallpapers.pages.dev`. The app downloads thumbnails as you scroll and the full photo when you tap it.
 
 SMS and MMS are carrier protocols, and neither one is encrypted in transit.
 
