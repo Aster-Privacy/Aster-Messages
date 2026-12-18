@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mms_download_failed_notification">Can\'t download this multimedia message. To try again, open the conversation.</string>
+    <string name="mms_attachment_missing">An attachment is no longer available. To send this message, remove the attachment and add it again.</string>
+    <string name="data_unknown_sender">Unknown sender</string>
+</resources>

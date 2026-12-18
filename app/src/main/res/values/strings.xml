@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">Messages</string>
+    <plurals name="share_attachment_limit">
+        <item quantity="one">Only the first item was attached.</item>
+        <item quantity="other">Only the first %d items were attached.</item>
+    </plurals>
+</resources>

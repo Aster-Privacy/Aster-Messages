@@ -1,0 +1,13 @@
+What's new:
+
+- Toasts and undo bars appear at the top of the screen.
+- Select all conversations at once, or empty the recycle bin.
+- Notifications show the Aster Messages icon.
+
+Fixed:
+
+- Deleted conversations stay deleted if the app closes during undo.
+- Select all in a conversation selects every message.
+- Opening a conversation clears its manual unread mark.
+- A new conversation keeps the recipients you picked.
+- This update also includes stability and security improvements.

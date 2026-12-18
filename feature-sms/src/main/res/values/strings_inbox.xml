@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="inbox_select">Select</string>
+    <string name="inbox_new_conversation">New conversation</string>
+    <string name="inbox_more_options">More options</string>
+    <string name="inbox_mark_read">Mark as read</string>
+    <string name="inbox_mark_unread">Mark as unread</string>
+    <string name="inbox_filter_all">All</string>
+    <string name="inbox_filter_clear">Clear filter</string>
+    <string name="inbox_filter_unread">Unread</string>
+    <string name="inbox_filter_archived">Archived</string>
+    <string name="inbox_filter_unread_count">Unread, %1$d</string>
+    <string name="inbox_empty_all_title">No conversations yet</string>
+    <string name="inbox_empty_all_body">Messages you send and receive appear here.</string>
+    <string name="inbox_empty_all_action">Start a conversation</string>
+    <string name="inbox_empty_unread_title">You\'re all caught up</string>
+    <string name="inbox_empty_unknown_title">No messages from unknown senders</string>
+    <string name="inbox_empty_unknown_body">Texts from numbers outside your contacts appear here.</string>
+    <string name="inbox_empty_archived_title">No archived conversations</string>
+    <string name="inbox_loading">Loading conversations</string>
+    <plurals name="inbox_unread_state">
+        <item quantity="one">%1$d unread message</item>
+        <item quantity="other">%1$d unread messages</item>
+    </plurals>
+    <string name="inbox_search_no_results_title">No results for “%1$s”</string>
+    <string name="inbox_search_no_results_body">Check the spelling or try a different word.</string>
+    <string name="inbox_search_searching">Searching</string>
+    <string name="time_day_time">%1$s %2$s</string>
+    <string name="time_date_at_time">%1$s at %2$s</string>
+    <string name="inbox_pin_limit">You can pin up to %1$d conversations.</string>
+    <string name="inbox_archived_one">Conversation archived</string>
+    <string name="inbox_unarchived_one">Conversation unarchived</string>
+    <plurals name="inbox_archived_many">
+        <item quantity="one">%1$d conversation archived</item>
+        <item quantity="other">%1$d conversations archived</item>
+    </plurals>
+    <plurals name="inbox_unarchived_many">
+        <item quantity="one">%1$d conversation unarchived</item>
+        <item quantity="other">%1$d conversations unarchived</item>
+    </plurals>
+</resources>

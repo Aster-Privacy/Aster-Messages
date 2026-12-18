@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="data_unknown_sender">不明な送信者</string>
+    <string name="mms_download">ダウンロード</string>
+    <string name="mms_downloading">ダウンロード中</string>
+    <string name="mms_download_prompt">新しいマルチメディアメッセージがあります。タップしてダウンロードします。</string>
+    <string name="mms_download_failed_retry">ダウンロードできませんでした。タップしてもう一度お試しください。エラーコード %1$s</string>
+    <string name="mms_download_failed_notification">このマルチメディアメッセージをダウンロードできません。もう一度試すには、会話を開いてください。</string>
+    <string name="mms_failure_mobile_data_off_notification">モバイルデータ通信がオフのため、このマルチメディアメッセージをダウンロードできません。モバイルデータ通信をオンにしてから、会話を開いてください。</string>
+    <string name="mms_failure_mobile_data_off_conversation">モバイルデータ通信がオフです。オンにしてから、タップしてもう一度お試しください。エラーコード %1$s</string>
+    <string name="mms_failure_no_mobile_network_notification">モバイルネットワークに接続されていないため、このマルチメディアメッセージをダウンロードできません。マルチメディアメッセージは、Wi-Fi 接続中でもモバイルデータ通信でダウンロードされます。モバイル接続を確認してから、会話を開いてください。</string>
+    <string name="mms_failure_no_mobile_network_conversation">モバイルネットワークに接続されていません。マルチメディアメッセージにはモバイルデータ通信が必要です。タップしてもう一度お試しください。エラーコード %1$s</string>
+    <string name="mms_failure_mms_settings_missing_notification">この SIM にマルチメディアメッセージの設定がないため、ダウンロードできません。モバイルネットワーク設定で、携帯電話会社の MMS 用アクセスポイント (APN) を追加してから、会話を開いてください。</string>
+    <string name="mms_failure_mms_settings_missing_conversation">この SIM に MMS 用のアクセスポイント (APN) がありません。モバイルネットワーク設定で追加してから、タップしてもう一度お試しください。エラーコード %1$s</string>
+    <string name="mms_failure_carrier_unreachable_notification">携帯電話会社のマルチメディアメッセージサービスに接続できません。モバイルデータ通信がオンで、アクセスポイント (APN) に MMS が含まれていることを確認してから、会話を開いてもう一度お試しください。</string>
+    <string name="mms_failure_carrier_unreachable_conversation">携帯電話会社のマルチメディアメッセージサービスに接続できません。モバイルデータ通信と APN を確認してから、タップしてもう一度お試しください。エラーコード %1$s</string>
+    <string name="mms_failure_carrier_refused_notification">携帯電話会社がこのマルチメディアメッセージのダウンロードを許可しませんでした。繰り返し発生する場合は、ご契約のプランにマルチメディアメッセージが含まれているか携帯電話会社にお問い合わせください。</string>
+    <string name="mms_failure_carrier_refused_conversation">携帯電話会社がダウンロードを許可しませんでした。タップしてもう一度お試しください。エラーコード %1$s</string>
+    <string name="mms_failure_message_expired_notification">このマルチメディアメッセージは携帯電話会社から取得できなくなりました。送信者にもう一度送ってもらってください。</string>
+    <string name="mms_failure_message_expired_conversation">このメッセージは携帯電話会社から取得できなくなりました。送信者にもう一度送ってもらってください。エラーコード %1$s</string>
+    <string name="mms_failure_sim_unavailable_notification">このメッセージを受信した SIM が有効になっていないため、ダウンロードできません。その SIM を有効にしてから、会話を開いてください。</string>
+    <string name="mms_failure_sim_unavailable_conversation">このメッセージを受信した SIM が有効になっていません。有効にしてから、タップしてもう一度お試しください。エラーコード %1$s</string>
+    <string name="mms_failure_network_error_notification">ネットワークエラーのため、このマルチメディアメッセージをダウンロードできません。もう一度試すには、会話を開いてください。</string>
+    <string name="mms_failure_network_error_conversation">ネットワークエラーです。タップしてもう一度お試しください。エラーコード %1$s</string>
+    <string name="mms_failure_open_mobile_network_settings">モバイルネットワーク設定</string>
+    <string name="mms_failure_open_apn_settings">アクセスポイント設定</string>
+    <string name="notification_reply">返信</string>
+    <string name="notification_mark_read">既読にする</string>
+    <string name="notification_delete">削除</string>
+    <string name="notification_you">自分</string>
+    <string name="notification_hidden_body">新しいメッセージ</string>
+    <string name="notification_copy_code">%1$s をコピー</string>
+    <string name="notification_copy_code_hidden">コードをコピー</string>
+    <string name="notification_code_subtext">コード %1$s</string>
+    <string name="channel_messages">メッセージ</string>
+    <string name="channel_messages_description">新しいテキストメッセージ</string>
+    <string name="channel_failures">送信の問題</string>
+    <string name="channel_failures_description">送信できなかったメッセージ</string>
+    <string name="channel_otp">確認コード</string>
+    <string name="channel_otp_description">ワンタイムコードと短縮番号からのメッセージ</string>
+    <string name="channel_silent">フィルタとミュート</string>
+    <string name="channel_silent_description">不明な送信者からのメッセージとミュート中の会話</string>
+    <plurals name="notification_new_messages">
+        <item quantity="other">%1$d 件の新しいメッセージ</item>
+    </plurals>
+    <string name="local_lock_screen_sub">スマートフォンのロック中にメッセージ通知に表示する内容を選択します。</string>
+    <string name="local_lock_screen_system_note">スマートフォン側でロック画面に通知の内容をすべて表示する設定になっている場合は、メッセージの本文も表示されることがあります。非表示にするには、スマートフォンの通知設定を変更してください。</string>
+</resources>

@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="local_recycle_bin_title">Recycle bin</string>
+    <string name="local_recycle_toggle_title">Move deleted messages to the recycle bin</string>
+    <string name="local_recycle_toggle_sub">Deleted messages stay in the recycle bin for 30 days, then they\'re removed permanently.</string>
+    <string name="local_recycle_open_sub">Restore or permanently delete messages you deleted.</string>
+    <string name="local_recycle_intro">Messages you delete stay here for 30 days. After that, they\'re deleted permanently.</string>
+    <string name="local_recycle_empty_action">Empty bin</string>
+    <string name="local_recycle_empty_title">Empty the recycle bin?</string>
+    <string name="local_recycle_empty_message">Everything in the recycle bin is deleted permanently. You can\'t undo this.</string>
+    <string name="local_recycle_restore">Restore</string>
+    <string name="local_recycle_restore_all">Restore all</string>
+    <string name="local_recycle_delete_forever">Delete forever</string>
+    <string name="local_recycle_delete_title">Delete forever?</string>
+    <string name="local_recycle_delete_message">These messages are deleted permanently. You can\'t undo this.</string>
+    <string name="local_recycle_none_title">No deleted messages</string>
+    <string name="local_recycle_none_body">Messages you delete appear here for 30 days.</string>
+    <string name="local_recycle_restored">Messages restored</string>
+    <string name="local_recycle_not_default">To restore messages, set Aster Messages as your default SMS app.</string>
+    <string name="local_recycle_restore_failed">Couldn\'t restore these messages. They\'re still in the recycle bin.</string>
+    <string name="local_recycle_missing">These messages are no longer in the recycle bin.</string>
+    <string name="local_recycle_attachment">Attachment</string>
+    <string name="local_recycle_unknown_sender">Unknown sender</string>
+    <plurals name="local_recycle_message_count">
+        <item quantity="one">%d message</item>
+        <item quantity="other">%d messages</item>
+    </plurals>
+    <plurals name="local_recycle_days_left">
+        <item quantity="one">%d day left</item>
+        <item quantity="other">%d days left</item>
+    </plurals>
+    <plurals name="local_recycle_empty_message_count">
+        <item quantity="one">This deletes %d item permanently. You can\'t undo this.</item>
+        <item quantity="other">This deletes all %d items permanently. You can\'t undo this.</item>
+    </plurals>
+    <plurals name="local_recycle_delete_selected_title">
+        <item quantity="one">Delete %d item forever?</item>
+        <item quantity="other">Delete %d items forever?</item>
+    </plurals>
+    <plurals name="local_recycle_deleted_count">
+        <item quantity="one">%d item deleted</item>
+        <item quantity="other">%d items deleted</item>
+    </plurals>
+    <string name="local_recycle_delete_failed">Couldn\'t delete these items. They\'re still in the recycle bin.</string>
+    <string name="local_lock_screen_title">Show on lock screen</string>
+    <string name="local_lock_screen_sub">Choose what message notifications show while your phone is locked.</string>
+    <string name="local_lock_screen_system_note">If your phone is set to show all notification content on the lock screen, message text can still appear. To hide it, change that option in your phone\'s notification settings.</string>
+    <string name="local_lock_sender_and_message">Sender and message</string>
+    <string name="local_lock_sender_only">Sender only</string>
+    <string name="local_lock_nothing">Nothing</string>
+    <string name="local_keep_archived_title">Keep archived chats archived</string>
+    <string name="local_keep_archived_sub">New messages don\'t unarchive conversations.</string>
+    <string name="local_photo_size_title">Size of photos you send</string>
+    <string name="local_photo_size_sub">Photos are always reduced to fit your carrier\'s limit.</string>
+    <string name="local_photo_size_original">Original</string>
+    <string name="local_photo_size_large">Large</string>
+    <string name="local_photo_size_medium">Medium</string>
+    <string name="local_photo_size_small">Small</string>
+</resources>

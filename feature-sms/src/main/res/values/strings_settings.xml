@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_search_placeholder">Search settings</string>
+    <string name="settings_search_clear">Clear search</string>
+    <string name="settings_search_empty">No settings match your search</string>
+    <string name="settings_search_hint">Type to search every setting</string>
+    <plurals name="settings_search_results_count">
+        <item quantity="one">%1$d result</item>
+        <item quantity="other">%1$d results</item>
+    </plurals>
+    <string name="settings_chats_summary_full">Sending, swipe actions, and media</string>
+    <string name="settings_notifications_summary_full">Previews, categories, and verification codes</string>
+    <string name="settings_appearance_summary">Theme, color, and text size</string>
+    <string name="settings_section_general">General</string>
+    <string name="settings_section_messages">Messages</string>
+    <string name="settings_section_privacy_security">Privacy and security</string>
+    <string name="settings_section_blocked_spam">Spam and blocked</string>
+    <string name="settings_section_backup_data">Backup and data</string>
+    <string name="settings_about_app">About Aster Messages</string>
+    <string name="settings_app_language">App language</string>
+    <string name="settings_app_language_body">Choose the language Aster Messages uses</string>
+
+    <string name="settings_section_sending">Sending</string>
+    <string name="settings_send_on_enter">Send with Enter</string>
+    <string name="settings_send_on_enter_body">The Enter key sends your message instead of starting a new line</string>
+    <string name="settings_undo_send">Undo send</string>
+    <string name="settings_undo_send_body">Wait a few seconds before sending so you can cancel</string>
+
+    <string name="settings_section_conversations">Conversations</string>
+    <string name="settings_emoji_suggestions">Emoji suggestions</string>
+    <string name="settings_emoji_suggestions_body">Suggest emoji while you type</string>
+    <string name="settings_confirm_delete">Confirm before deleting</string>
+    <string name="settings_confirm_delete_body">Ask before you delete messages or conversations</string>
+    <string name="settings_keep_screen_on">Keep screen on</string>
+    <string name="settings_keep_screen_on_body">The screen stays on while a conversation is open</string>
+
+    <string name="settings_section_swipe">Swipe actions</string>
+    <string name="settings_swipe_right">Swipe right</string>
+    <string name="settings_swipe_left">Swipe left</string>
+    <string name="settings_swipe_none">None</string>
+    <string name="settings_swipe_archive">Archive</string>
+    <string name="settings_swipe_delete">Delete</string>
+    <string name="settings_swipe_read">Mark as read or unread</string>
+    <string name="settings_swipe_pin">Pin or unpin</string>
+
+    <string name="settings_section_media">Media</string>
+    <string name="settings_auto_download_wifi">Auto-download on Wi-Fi</string>
+    <string name="settings_auto_download_wifi_body">Download pictures and group messages automatically on Wi-Fi</string>
+    <string name="settings_auto_download_mobile">Auto-download on mobile data</string>
+    <string name="settings_auto_download_mobile_body">Download pictures and group messages automatically on mobile data</string>
+
+    <string name="settings_section_categories">Notification categories</string>
+    <string name="settings_categories_footnote">Each category has its own sound, vibration, and importance in your phone\'s settings.</string>
+    <string name="settings_section_codes">Verification codes</string>
+    <string name="settings_otp_auto_delete">Delete codes after 24 hours</string>
+    <string name="settings_otp_auto_delete_body">Remove one-time codes from your conversations a day after they arrive</string>
+
+    <string name="settings_section_links">Links</string>
+    <string name="settings_link_previews_footnote">When link previews are on, Messages connects to the website in a link to build its preview. When they\'re off, Messages doesn\'t go online for links.</string>
+
+    <string name="settings_text_size">Text size</string>
+    <string name="settings_text_size_small">Small</string>
+    <string name="settings_text_size_standard">Default</string>
+    <string name="settings_text_size_large">Large</string>
+    <string name="settings_text_size_larger">Larger</string>
+    <string name="settings_text_size_largest">Largest</string>
+    <string name="settings_text_size_slider">Message text size</string>
+    <string name="settings_text_size_preview_incoming">Are we still on for dinner tonight?</string>
+    <string name="settings_text_size_preview_outgoing">Yes. I\'ll be there at 7.</string>
+    <string name="settings_text_size_preview_reply">Great, see you then</string>
+    <string name="settings_text_size_footnote">This changes the text in message bubbles. To change text size everywhere, use your phone\'s display settings.</string>
+    <string name="settings_text_size_glyph" translatable="false">A</string>
+
+    <string name="settings_section_legal">Legal</string>
+    <string name="settings_source_code">Source code</string>
+    <string name="settings_source_code_body">View the code for Aster Messages on GitHub</string>
+    <string name="settings_privacy_policy">Privacy policy</string>
+    <string name="settings_privacy_policy_body">Read how Aster handles your data</string>
+    <string name="settings_open_source">Open-source notices</string>
+    <string name="settings_open_source_body">Licenses for the software that Messages uses</string>
+    <string name="settings_open_source_footnote">Tap a component to read its license.</string>
+    <string name="settings_opens_in_browser">Opens in your browser</string>
+    <string name="settings_license_apache">Apache License 2.0</string>
+    <string name="settings_license_mit">MIT License</string>
+    <string name="settings_license_mit_apache">MIT License or Apache License 2.0</string>
+    <string name="settings_license_bsd">BSD 3-Clause License</string>
+    <string name="settings_license_ofl">SIL Open Font License 1.1</string>
+    <string name="settings_license_unicode">Unicode License v3</string>
+
+    <string name="settings_theme_option_system">System</string>
+    <string name="settings_theme_system_subtitle">Match your device setting</string>
+    <string name="settings_theme_light_subtitle">Always use the light theme</string>
+    <string name="settings_theme_dark_subtitle">Always use the dark theme</string>
+    <string name="settings_theme_aster_blue_subtitle">Aster\'s signature blue</string>
+    <string name="settings_theme_dynamic_title">Wallpaper colors</string>
+    <string name="settings_theme_dynamic_subtitle">Match your device colors</string>
+    <string name="settings_color_theme_section">Color theme</string>
+    <string name="settings_color_purple">Purple</string>
+    <string name="settings_color_cyan">Cyan</string>
+    <string name="settings_color_lime">Lime</string>
+    <string name="settings_color_fuchsia">Fuchsia</string>
+    <string name="settings_color_emerald">Emerald</string>
+    <string name="settings_color_pink">Pink</string>
+    <string name="settings_color_black">Black</string>
+    <string name="settings_color_show_all">Show all colors</string>
+    <string name="settings_color_show_less">Show less</string>
+    <string name="settings_section_display">Display</string>
+    <string name="settings_conversations_and_sending">Conversations and sending</string>
+</resources>

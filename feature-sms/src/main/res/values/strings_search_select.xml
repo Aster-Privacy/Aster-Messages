@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="search_select_messages">Select</string>
+    <string name="search_select_all_results">Select all results</string>
+    <string name="search_result_selected">Selected</string>
+    <string name="search_result_not_selected">Not selected</string>
+    <string name="search_delete_failed">Couldn\'t delete some messages. Try again.</string>
+</resources>

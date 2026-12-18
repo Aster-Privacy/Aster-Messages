@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="thread_replying_to">Replying to %1$s</string>
+    <string name="thread_reply_cancel">Cancel reply</string>
+    <string name="thread_reply_quote">\"%1$s\"\n</string>
+    <string name="thread_reactions_title">Reactions</string>
+    <string name="thread_reactions_tap_remove">Tap to remove</string>
+    <string name="thread_status_not_sent_retry">Not sent. Tap to retry.</string>
+    <plurals name="thread_reactions_people">
+        <item quantity="one">%1$d person</item>
+        <item quantity="other">%1$d people</item>
+    </plurals>
+</resources>

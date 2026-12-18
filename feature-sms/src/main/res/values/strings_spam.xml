@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="spam_folder_title">Spam and blocked</string>
+    <string name="spam_folder_empty_title">No spam</string>
+    <string name="spam_folder_empty_body">Messages that look like spam and messages from blocked numbers appear here. You don\'t get notifications for them.</string>
+    <string name="spam_folder_intro">Spam protection runs only on this phone. Messages are never sent anywhere to be checked.</string>
+    <string name="spam_folder_blocked_link">Blocked numbers</string>
+    <string name="spam_folder_blocked_label">Blocked</string>
+    <string name="spam_folder_spam_label">Likely spam</string>
+    <plurals name="spam_deleted_notice">
+        <item quantity="one">Conversation deleted</item>
+        <item quantity="other">%1$d conversations deleted</item>
+    </plurals>
+    <string name="spam_moved_to_inbox">Moved to your messages</string>
+    <string name="spam_blocked_notice">%1$s blocked</string>
+    <string name="spam_changes_notice">%1$d changes</string>
+    <string name="spam_blocked_intro_system">Blocked numbers can\'t call or text you. Your phone app uses the same list.</string>
+    <string name="spam_blocked_intro_local">You don\'t get notifications from blocked numbers, and their messages go to Spam and blocked. To block calls too, set Aster Messages as your default SMS app.</string>
+    <string name="spam_block_number_title">Block a number</string>
+    <string name="spam_block_number_hint">Phone number</string>
+    <string name="spam_block_number_invalid">Enter a phone number or sender name</string>
+    <string name="spam_block_action">Block</string>
+    <string name="spam_cancel">Cancel</string>
+    <string name="spam_patterns_header">Numbers that start with</string>
+    <string name="spam_patterns_footnote">Messages from numbers that start with one of these go to Spam and blocked, unless you mark the sender as not spam.</string>
+    <string name="spam_pattern_add">Add a pattern</string>
+    <string name="spam_pattern_add_title">Block numbers that start with</string>
+    <string name="spam_pattern_hint">For example, +1 800</string>
+    <string name="spam_pattern_invalid">Enter at least 2 digits</string>
+    <string name="spam_pattern_row">Starts with %1$s</string>
+    <string name="spam_pattern_remove">Remove</string>
+    <string name="spam_pattern_remove_for">Remove the pattern %1$s</string>
+    <string name="spam_pattern_added">Pattern added</string>
+    <string name="spam_pattern_removed">Pattern removed</string>
+    <string name="spam_options_header">Protection</string>
+    <string name="spam_detect_title">Spam protection</string>
+    <string name="spam_detect_body">Move messages that look like scams to Spam and blocked. Checks run on this phone.</string>
+    <string name="spam_block_unknown_title">Block unknown senders</string>
+    <string name="spam_block_unknown_body">Silence numbers that aren\'t in your contacts and that you haven\'t texted. Verification codes and business messages still arrive.</string>
+    <string name="spam_block_unknown_needs_contacts">Allow contacts access so Messages can tell who you know.</string>
+    <string name="spam_blocked_header">Blocked numbers</string>
+    <string name="spam_unblock_for">Unblock %1$s</string>
+    <string name="spam_folder_loading">Loading spam</string>
+    <string name="spam_folder_not_default">To delete spam, set Aster Messages as your default SMS app.</string>
+    <plurals name="spam_unblocked_many">
+        <item quantity="one">%1$d number unblocked</item>
+        <item quantity="other">%1$d numbers unblocked</item>
+    </plurals>
+    <string name="spam_block_already">%1$s is already blocked</string>
+    <string name="spam_pattern_duplicate">You already block numbers that start with %1$s</string>
+    <string name="spam_pattern_full">You can add up to %1$d patterns. To add another, remove one first.</string>
+    <string name="spam_blocked_header_count">%1$s (%2$d)</string>
+    <string name="spam_blocked_empty_body">To stop messages from a number, block it here or from a conversation.</string>
+    <string name="spam_blocked_loading">Loading blocked numbers</string>
+</resources>

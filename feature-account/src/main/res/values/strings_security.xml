@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="account_error_locked">Your account is temporarily locked after too many failed sign-in attempts. Try again later.</string>
+    <string name="account_error_pending_verification">Verify your email address in Aster Mail first, then sign in again.</string>
+    <string name="account_error_plan_limit">This device has reached your plan\'s limit for signed-in accounts. Sign out of another account or upgrade your plan.</string>
+    <string name="account_error_already_signed_in">This account is already signed in on this device.</string>
+    <string name="account_error_network_not_allowed">Your account settings don\'t allow sign-in from this network.</string>
+    <string name="account_error_upgrade_required">Your account uses a newer security format that Aster Messages does not support yet. Sign in with Aster Mail on the web or another app, and check back after the next Aster Messages update.</string>
+    <string name="account_error_sign_in_approval_required">Your account uses Aster Guard, so new sign-ins need approval from one of your devices, and this version of Aster Messages can\'t show the approval request. To sign in now, open Aster Mail on a device you already approved, turn off Approve new sign-ins in Aster Guard, and then try again here. You can turn it back on after you sign in.</string>
+    <string name="account_error_invalid_code">The verification code is incorrect. Check the code and try again.</string>
+    <string name="account_error_invalid_backup_code">The backup code is incorrect or already used.</string>
+    <string name="account_error_code_reused">You already used this code. Wait for a new code in your authenticator app, then try again.</string>
+    <string name="account_error_login_expired">Your sign-in request expired. Enter your password again.</string>
+    <string name="account_error_unreadable">Aster Messages can\'t read the response from Aster Mail. Update Aster Messages and try again.</string>
+    <string name="account_error_storage">Aster Messages can\'t store your sign-in securely on this device. Restart your device and try again.</string>
+    <string name="account_error_unexpected">Sign-in failed because Aster Mail sent an unexpected response. Try again later.</string>
+    <string name="account_error_login_upgrade_required">Your account needs a security update before you can sign in. To continue, reset your password with your recovery codes.</string>
+    <string name="account_error_auth_salt_collision">Sign-in stopped because the server sent an unsafe value, so nothing was unlocked. Contact support before you try again.</string>
+    <string name="account_secure_screen_title">Block screenshots</string>
+    <string name="account_secure_screen_hint">Prevent screenshots and screen recording of your messages. Your recent apps screen always hides messages while Lockdown is on.</string>
+    <string name="account_lockdown_signed_out_hint">Lockdown stays on after you sign out. To turn it off, confirm with your fingerprint, face, or screen lock.</string>
+</resources>

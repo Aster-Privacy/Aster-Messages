@@ -1,0 +1,10 @@
+What's new:
+
+- If your account requires approval for new sign-ins, approve the request on another device to sign in.
+- Select and delete messages from search results.
+
+Fixed:
+
+- Picture and group messages download on more carriers, and a failed download lets you try again.
+- Group threads show who sent each message.
+- Passkey sign-in explains when it isn't available for this app.

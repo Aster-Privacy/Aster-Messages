@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="theme_category_space">Space</string>
+    <string name="theme_category_planets">Planets</string>
+    <string name="theme_category_night_sky">Night sky</string>
+    <string name="theme_category_aurora">Aurora</string>
+    <string name="theme_category_cities">Cities</string>
+    <string name="theme_category_landscapes">Landscapes</string>
+    <string name="theme_category_mountains">Mountains</string>
+    <string name="theme_category_forest">Forest</string>
+    <string name="theme_category_desert">Desert</string>
+    <string name="theme_category_water">Water</string>
+    <string name="theme_category_ocean">Ocean</string>
+    <string name="theme_wallpaper_label">%1$s wallpaper %2$d</string>
+    <string name="theme_wallpaper_failed">%1$s wallpaper %2$d, didn\'t load. Double-tap to try again.</string>
+    <string name="theme_photo_credit">Photo: %1$s. Cropped and resized.</string>
+    <string name="theme_photo_source">View source</string>
+    <string name="theme_gallery_loading">Loading wallpapers</string>
+    <string name="theme_gallery_failed">Can\'t load wallpapers. Check your connection and try again.</string>
+    <string name="theme_gallery_retry">Try again</string>
+</resources>

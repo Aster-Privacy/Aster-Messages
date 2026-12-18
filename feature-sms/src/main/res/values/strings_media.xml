@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="media_position">%1$d of %2$d</string>
+    <string name="media_cant_show">Can\'t show this picture</string>
+    <string name="media_more_options">More options</string>
+    <string name="media_action_reply">Reply</string>
+    <string name="media_action_forward">Forward</string>
+    <string name="media_action_react">React</string>
+    <string name="media_action_show_in_chat">Open in chat</string>
+    <string name="media_action_save">Save to device</string>
+    <string name="media_action_share">Share</string>
+    <string name="media_action_copy">Copy image</string>
+    <string name="media_action_info">Details</string>
+    <string name="media_copied">Image copied</string>
+    <string name="media_copy_failed">The image can\'t be copied</string>
+    <string name="media_info_date">Date</string>
+    <string name="media_info_from">From</string>
+    <string name="media_info_size">Size</string>
+    <string name="media_info_dimensions">Dimensions</string>
+    <string name="media_info_type">Type</string>
+    <string name="media_info_dimensions_value">%1$d × %2$d pixels</string>
+    <string name="media_info_unknown">Unknown</string>
+    <string name="media_sheet_close">Close menu</string>
+    <string name="media_more_count">+%1$d</string>
+    <plurals name="media_more_label">
+        <item quantity="one">%1$d more item. Opens the viewer.</item>
+        <item quantity="other">%1$d more items. Opens the viewer.</item>
+    </plurals>
+    <string name="media_saved_to_device">Saved to your device</string>
+</resources>

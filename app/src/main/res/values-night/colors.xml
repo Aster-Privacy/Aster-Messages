@@ -1,0 +1,4 @@
+<resources>
+    <color name="window_background">#FF121212</color>
+    <bool name="light_system_bars">false</bool>
+</resources>

@@ -1,0 +1,9 @@
+What's new:
+
+- Videos are compressed automatically to fit your carrier's size limit.
+
+Fixed:
+
+- Pictures sent to a group conversation download and show up in that group.
+- Group messages no longer list you or the sender as an extra participant.
+- This update also includes stability and security improvements.

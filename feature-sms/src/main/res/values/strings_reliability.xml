@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reliability_reply_failed_title">Reply not sent</string>
+    <string name="reliability_reply_failed_body">Your reply wasn\'t sent. Open the conversation to try again.</string>
+    <string name="reliability_scheduled_failed_title">Scheduled message not sent</string>
+    <string name="reliability_scheduled_failed_body">Your scheduled message wasn\'t sent. To send it again, tap Retry.</string>
+    <string name="reliability_scheduled_missing_body">Your scheduled message wasn\'t sent because an attachment is no longer available.</string>
+    <string name="reliability_scheduled_waiting_title">Scheduled message waiting</string>
+    <string name="reliability_scheduled_waiting_body">To send your scheduled message, set Messages as your default SMS app.</string>
+    <string name="reliability_retry">Retry</string>
+</resources>

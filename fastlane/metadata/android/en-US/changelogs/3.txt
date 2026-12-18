@@ -1,0 +1,1 @@
+This update fixes a few issues from the first beta. The Block screenshots switch now appears only where it has an effect, and your Aster profile photo loads without slowing down Settings.
