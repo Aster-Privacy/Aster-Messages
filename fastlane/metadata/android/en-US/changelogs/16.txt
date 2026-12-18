@@ -5,5 +5,5 @@ What's new:
 
 Fixed:
 
-- A picture message interrupted while sending now tries again instead of staying stuck.
-- Photos you send no longer carry hidden details such as when they were taken.
+- A picture message interrupted while sending is no longer sent twice.
+- Slow picture messages are no longer marked as failed too early.
