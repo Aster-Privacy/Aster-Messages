@@ -1,0 +1,51 @@
+name: verify_release_assets
+
+on:
+  release:
+    types: [released, published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: release tag to check, for example v0.1.15
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: check assets, signer, and notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name || inputs.tag }}
+          CERT_SHA: 02d7cec31d176053c4daee7fb30e839f18281bc72438c5000f1167e8b601eb1c
+        run: |
+          set -u
+          ver="${TAG#v}"
+          fail=0
+          assets=$(gh api "repos/${GITHUB_REPOSITORY}/releases/tags/${TAG}" --jq '[.assets[].name] | join(" ")')
+          echo "tag ${TAG} carries: ${assets}"
+          for want in "Aster-Messages.apk" "Aster-Messages-${ver}.apk"; do
+            case " ${assets} " in
+              *" ${want} "*) echo "  OK   ${want}" ;;
+              *) echo "  MISS ${want}"; fail=1 ;;
+            esac
+          done
+          apksigner=$(ls "${ANDROID_HOME}"/build-tools/*/apksigner | sort -V | tail -1)
+          mkdir -p dl
+          gh release download "${TAG}" --repo "${GITHUB_REPOSITORY}" --dir dl --pattern '*.apk' || fail=1
+          for f in dl/*.apk; do
+            [ -f "$f" ] || continue
+            got=$("$apksigner" verify --print-certs "$f" | grep -i "SHA-256 digest" | head -1 | grep -oE '[0-9a-f]{64}')
+            if [ "$got" = "$CERT_SHA" ]; then echo "  OK   $(basename "$f") signer"; else echo "  BAD  $(basename "$f") signed by ${got:-nothing}"; fail=1; fi
+          done
+          if [ -f "dl/Aster-Messages.apk" ] && [ -f "dl/Aster-Messages-${ver}.apk" ] && ! cmp -s "dl/Aster-Messages.apk" "dl/Aster-Messages-${ver}.apk"; then
+            echo "  BAD  Aster-Messages.apk and Aster-Messages-${ver}.apk differ"; fail=1
+          fi
+          body=$(gh api "repos/${GITHUB_REPOSITORY}/releases/tags/${TAG}" --jq '.body')
+          if [ -z "${body}" ]; then echo "  MISS release notes are empty"; fail=1; fi
+          if ! printf '%s' "${body}" | grep -q "## Verify the APK"; then echo "  MISS Verify the APK section"; fail=1; fi
+          if ! printf '%s' "${body}" | grep -qi "02:D7:CE:C3"; then echo "  BAD  notes do not carry the release certificate"; fail=1; fi
+          exit "${fail}"
