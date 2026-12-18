@@ -75,7 +75,9 @@ fi
 say "clean clone"
 rm -rf "$clone"
 mkdir -p "$work"
-gh repo clone "$repo" "$clone" -- -q --branch main
+branch="${ASTER_RELEASE_BRANCH:-main}"
+[ "$branch" = "main" ] || [ "$dry_run" = 1 ] || die "only main can be released, use --dry-run to test $branch"
+gh repo clone "$repo" "$clone" -- -q --branch "$branch"
 cd "$clone"
 head_sha="$(git rev-parse HEAD)"
 echo "HEAD $head_sha"
