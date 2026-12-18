@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_send_failed">Message not sent. Try again.</string>
+    <string name="ui_send_partial">Some recipients did not get your message.</string>
+    <string name="ui_send_fan_out">Sent as separate texts because group messaging is off.</string>
+    <string name="ui_attachment_too_large">This file is too large to attach.</string>
+    <string name="ui_delete_failed">Couldn\'t delete some conversations. Try again.</string>
+    <string name="ui_archive_failed">Couldn\'t move some conversations. Try again.</string>
+    <string name="ui_list_draft_snippet">Draft: %1$s</string>
+    <string name="ui_list_you_snippet">You: %1$s</string>
+</resources>
+

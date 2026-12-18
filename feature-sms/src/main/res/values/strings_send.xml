@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="send_schedule_title">Schedule message</string>
+    <string name="send_schedule_later_today">Later today</string>
+    <string name="send_schedule_tonight">Tonight</string>
+    <string name="send_schedule_tomorrow">Tomorrow</string>
+    <string name="send_schedule_pick">Pick date and time</string>
+    <string name="send_schedule_next">Next</string>
+    <string name="send_schedule_back">Back</string>
+    <plurals name="send_scheduled_count">
+        <item quantity="one">%1$d scheduled message</item>
+        <item quantity="other">%1$d scheduled messages</item>
+    </plurals>
+    <string name="send_scheduled_next_at">Next at %1$s</string>
+    <string name="send_scheduled_open">View scheduled messages</string>
+    <string name="send_scheduled_attachment">Attachment</string>
+    <string name="send_scheduled_title">Scheduled messages</string>
+    <string name="send_scheduled_empty">You have no scheduled messages.</string>
+    <string name="send_scheduled_edit">Edit</string>
+    <string name="send_scheduled_delete">Delete</string>
+    <string name="send_scheduled_delete_title">Delete scheduled message?</string>
+    <string name="send_scheduled_delete_body">This message won\'t be sent.</string>
+    <string name="send_scheduled_delete_refused">You can\'t delete this message because it\'s sending or already sent.</string>
+    <string name="send_scheduled_edit_title">Edit scheduled message</string>
+    <string name="send_scheduled_message_label">Message</string>
+    <string name="send_scheduled_change_time">Change time</string>
+    <string name="send_scheduled_save">Save</string>
+    <string name="send_scheduled_exact_title">Allow exact timing</string>
+    <string name="send_scheduled_exact_body">To send scheduled messages at the exact time, allow Alarms and reminders for Aster Messages. Without it, messages can arrive a few minutes late.</string>
+    <string name="send_scheduled_exact_action">Open settings</string>
+    <string name="send_location_title">Share location</string>
+    <string name="send_location_locating">Finding your location…</string>
+    <plurals name="send_location_accuracy">
+        <item quantity="one">Accurate to about %1$d meter</item>
+        <item quantity="other">Accurate to about %1$d meters</item>
+    </plurals>
+    <string name="send_location_accuracy_unknown">Accuracy unknown</string>
+    <string name="send_location_approximate">Approximate location. To share your precise location, allow precise location for Aster Messages.</string>
+    <string name="send_location_permission">To share your location, allow location access for Aster Messages.</string>
+    <string name="send_location_disabled">Location is turned off. To share your location, turn on Location in Settings.</string>
+    <string name="send_location_timeout">Couldn\'t get a current location. Move to an open area and try again.</string>
+    <string name="send_location_refresh">Try again</string>
+    <string name="send_location_send">Send</string>
+    <string name="send_status_delivered_at">Delivered %1$s</string>
+    <string name="send_undo_message">Sending…</string>
+    <string name="send_undo_action">Undo</string>
+    <string name="send_undo_restored">Message not sent</string>
+    <string name="send_setting_auto_mms">Send long messages as MMS</string>
+    <string name="send_setting_auto_mms_carrier">Use carrier setting</string>
+    <string name="send_setting_auto_mms_never">Never</string>
+    <plurals name="send_setting_auto_mms_after">
+        <item quantity="one">After %1$d message part</item>
+        <item quantity="other">After %1$d message parts</item>
+    </plurals>
+    <string name="send_not_default">To send messages, set Aster Messages as your default SMS app.</string>
+</resources>

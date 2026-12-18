@@ -1,0 +1,9 @@
+Bug fixes and improvements:
+
+- You can create an Aster account in the app.
+- Tap your profile photo to switch accounts or add another one.
+- Aster asks you to confirm before you remove an account or sign out.
+- Your conversations appear as soon as the app opens.
+- The Aster channel no longer shows as unread, and you can hide it in Settings.
+- The app icon matches the one on Google Play.
+- This update includes security fixes.

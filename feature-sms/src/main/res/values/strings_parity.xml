@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="parity_clock_format">Time format</string>
+    <string name="parity_clock_system">System default</string>
+    <string name="parity_clock_12">12-hour</string>
+    <string name="parity_clock_24">24-hour</string>
+    <string name="parity_date_format">Date format</string>
+    <string name="parity_character_counter">Character counter</string>
+    <string name="parity_character_counter_body">Show how many characters are left as you type a long message</string>
+    <string name="parity_simple_characters">Use simple characters</string>
+    <string name="parity_simple_characters_body">Replace accented letters and curly quotes so long texts fit in fewer messages</string>
+    <string name="parity_blocked_words">Blocked words</string>
+    <string name="parity_blocked_words_body">Silence texts that contain words or phrases you choose</string>
+    <string name="parity_blocked_words_placeholder">Add a word or phrase</string>
+    <string name="parity_blocked_words_add">Add</string>
+    <string name="parity_blocked_words_remove">Remove %1$s</string>
+    <string name="parity_blocked_words_empty">You haven\'t blocked any words</string>
+    <string name="parity_blocked_words_duplicate">That word is already on your list</string>
+    <string name="parity_blocked_words_footnote">Texts that contain any of these words arrive without a notification and are marked as read. Matching ignores capital letters and accents.</string>
+    <plurals name="parity_blocked_words_count">
+        <item quantity="one">%1$d word</item>
+        <item quantity="other">%1$d words</item>
+    </plurals>
+</resources>

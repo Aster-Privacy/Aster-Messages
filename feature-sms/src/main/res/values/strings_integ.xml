@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="integ_conversation_sounds">Conversation sounds</string>
+    <string name="integ_conversation_sounds_body">Play sounds when you send and receive messages in an open conversation.</string>
+    <string name="integ_star">Star</string>
+    <string name="integ_unstar">Unstar</string>
+    <string name="integ_message_starred">Message starred</string>
+    <string name="integ_star_removed">Star removed</string>
+    <plurals name="integ_messages_deleted">
+        <item quantity="one">%d message deleted</item>
+        <item quantity="other">%d messages deleted</item>
+    </plurals>
+    <string name="integ_link_warning">This link may not go where it looks. Check that %1$s is the site you expect before you open it.</string>
+    <string name="integ_link_open_anyway">Open link</string>
+</resources>

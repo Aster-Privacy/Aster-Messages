@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_delete_conversation_failed">この会話を削除できませんでした。もう一度お試しください。</string>
+    <string name="report_spam_no_sender">報告できる受信メッセージがないため、誰もブロックされませんでした。</string>
+    <plurals name="details_block_group_title">
+        <item quantity="other">このグループの %1$d 人をブロックしますか？</item>
+    </plurals>
+    <string name="details_block_group_body">%1$s からの通知が届かなくなります。</string>
+    <string name="search_flagged_label">迷惑メッセージまたはブロック済み</string>
+    <plurals name="thread_recipient_count">
+        <item quantity="other">受信者 %1$d 人</item>
+    </plurals>
+</resources>

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="composer_voice_slide_cancel">Slide to cancel</string>
+    <string name="composer_voice_delete">Delete recording</string>
+    <string name="composer_voice_stop">Stop recording</string>
+    <string name="composer_voice_send">Send voice message</string>
+    <string name="composer_voice_lock">Slide up to lock</string>
+    <string name="composer_voice_too_short">To record a voice message, hold the microphone button.</string>
+    <string name="composer_voice_permission">To record a voice message, allow microphone access.</string>
+    <string name="composer_voice_permission_settings">To record a voice message, turn on microphone access in Settings.</string>
+    <string name="composer_voice_open_settings">Open Settings</string>
+    <string name="composer_voice_failed">Your voice message couldn\'t be recorded.</string>
+    <string name="composer_voice_play_failed">This recording couldn\'t be played.</string>
+    <string name="composer_voice_recording">Recording, %1$s</string>
+    <string name="composer_voice_play">Play recording</string>
+    <string name="composer_voice_pause">Pause recording</string>
+    <string name="composer_voice_preview">Voice message preview, %1$s</string>
+    <string name="composer_gif">GIF</string>
+    <string name="composer_gif_pick">GIF</string>
+    <string name="composer_gif_tab">GIFs</string>
+    <string name="composer_gif_send">Send GIF</string>
+    <string name="composer_gif_hint">To search for GIFs, use the GIF button on your keyboard.</string>
+    <string name="composer_gif_empty">GIFs you send and receive appear here.</string>
+</resources>

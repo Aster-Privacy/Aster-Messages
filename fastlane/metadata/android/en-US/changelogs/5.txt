@@ -1,0 +1,9 @@
+Bug fixes and improvements:
+
+- Drafts stay saved when you leave a conversation or the app closes.
+- Clearing one notification no longer clears the others.
+- A restored group message returns to its group conversation.
+- You can paste several numbers into the To field at once.
+- Links that start a new message keep the full text and every recipient.
+- Scheduled messages send the text you last saved.
+- This update fixes sign-in and sign-out issues.

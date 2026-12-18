@@ -1,0 +1,72 @@
+name: Bug report
+description: Tell us about something in Aster Messages that doesn't work as expected.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug. To report a security vulnerability, don't use this form. Email security@astermail.org instead.
+
+        Before you submit, remove phone numbers, names, and message text from your report and screenshots.
+  - type: textarea
+    id: what_happened
+    attributes:
+      label: What happened
+      description: Describe what you saw and what you expected to see instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: List the steps that make the bug happen.
+      placeholder: |
+        1. Open a conversation.
+        2. Tap the attach button.
+        3. Choose a photo.
+    validations:
+      required: true
+  - type: input
+    id: app_version
+    attributes:
+      label: App version
+      description: You can find it in Settings > About.
+      placeholder: "0.1.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: source
+    attributes:
+      label: Where you installed the app
+      options:
+        - Google Play
+        - GitHub release
+        - Built from source
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device and Android version
+      placeholder: "Pixel 8, Android 15"
+    validations:
+      required: true
+  - type: input
+    id: carrier
+    attributes:
+      label: Carrier
+      description: If the bug involves sending or receiving, tell us your carrier and country. MMS behavior often depends on the carrier.
+  - type: checkboxes
+    id: context
+    attributes:
+      label: Message type
+      options:
+        - label: SMS
+        - label: MMS
+        - label: Group message
+        - label: Dual SIM
+  - type: textarea
+    id: extra
+    attributes:
+      label: Screenshots or logs
+      description: Add anything else that helps, such as screenshots or `adb logcat` output with personal details removed.

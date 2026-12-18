@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/Aster-Privacy/Aster-Messages/blob/main/SECURITY.md
+    about: Don't open a public issue. Email security@astermail.org or follow the disclosure process in our security policy.
+  - name: Ask a question on Discord
+    url: https://discord.gg/R4XqRUfgWZ
+    about: Get help from the team and the community.

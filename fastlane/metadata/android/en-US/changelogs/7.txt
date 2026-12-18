@@ -1,0 +1,7 @@
+Bug fixes and improvements:
+
+- When you switch filters, such as Unread, only that filter's conversations appear.
+- Filters respond when you tap them while the list is scrolling.
+- The conversation list opens at the top when you start the app.
+- When a chat has a theme or background, the area around the message field is transparent.
+- This update also includes stability and security improvements.

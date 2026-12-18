@@ -1,0 +1,1 @@
+This is the first open beta of Aster Messages, a private SMS and MMS app with no ads and no tracking. Your texts stay on your phone. Sign in with your Aster account to use the same theme as Aster Mail, set a photo wallpaper for any chat, and back up your messages to an encrypted file protected by a passphrase you choose.

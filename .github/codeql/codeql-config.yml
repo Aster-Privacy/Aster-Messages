@@ -1,0 +1,8 @@
+name: Aster Messages CodeQL config
+
+paths-ignore:
+  - '**/build/**'
+  - '**/src/test/**'
+  - '**/src/androidTest/**'
+  - core-crypto/src/main/jniLibs/**
+  - rust/**/target/**

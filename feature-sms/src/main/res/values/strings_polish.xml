@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="polish_settings_section_spam_blocking">Spam and blocking</string>
+    <string name="polish_settings_privacy_summary">Business logos and link previews</string>
+    <string name="polish_account_header_subtitle">Aster Mail account</string>
+    <string name="polish_blocked_add_number">Add a number</string>
+    <string name="polish_blocked_transfer_header">Import and export</string>
+    <string name="polish_blocked_export">Export block list</string>
+    <string name="polish_blocked_import">Import block list</string>
+    <string name="polish_blocked_transfer_footnote">The file includes your blocked numbers, patterns, and keywords. Importing adds to your list and never removes anything.</string>
+    <string name="polish_blocked_export_done">Block list exported</string>
+    <string name="polish_blocked_export_failed">Couldn\'t save the block list</string>
+    <string name="polish_blocked_import_failed">Couldn\'t read that file</string>
+    <plurals name="polish_blocked_import_done">
+        <item quantity="one">Added %d entry to your block list</item>
+        <item quantity="other">Added %d entries to your block list</item>
+    </plurals>
+    <string name="polish_inbox_filter_unknown_spam">Unknown or spam</string>
+    <string name="polish_inbox_search_hint">Search messages</string>
+</resources>

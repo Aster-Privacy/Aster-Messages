@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="search_section_people">People</string>
+    <string name="search_see_less">Show less</string>
+    <plurals name="search_see_all">
+        <item quantity="one">Show all %1$d</item>
+        <item quantity="other">Show all %1$d</item>
+    </plurals>
+    <string name="search_you_prefix">You: %1$s</string>
+    <string name="search_sender_prefix">%1$s: %2$s</string>
+    <string name="search_media_photo">Photo</string>
+    <string name="search_media_video">Video</string>
+    <string name="search_searching_messages">Searching messages</string>
+    <string name="search_message_number">Message %1$s</string>
+    <string name="search_unread_count">%1$d unread</string>
+    <string name="search_field_hint">Search people and messages</string>
+</resources>

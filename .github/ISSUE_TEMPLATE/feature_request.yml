@@ -1,0 +1,27 @@
+name: Feature request
+description: Suggest an idea that would make Aster Messages better.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for your idea. Before you submit, search the open issues to see whether someone has already suggested it.
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: Describe what you're trying to do and what gets in your way.
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Your idea
+      description: Describe how you'd like the app to handle it.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Other approaches you considered
+      description: Describe any workarounds or other solutions you've thought about.

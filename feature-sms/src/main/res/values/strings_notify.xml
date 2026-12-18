@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notify_mute_one_hour">For 1 hour</string>
+    <string name="notify_mute_eight_hours">For 8 hours</string>
+    <string name="notify_mute_one_day">For 24 hours</string>
+    <string name="notify_mute_always">Until you turn it back on</string>
+    <string name="notify_mute_title">Mute notifications</string>
+    <string name="notify_unmute">Unmute notifications</string>
+    <string name="notify_muted_until">Muted until %1$s</string>
+    <string name="notify_muted_always">Muted</string>
+    <string name="notify_conversation_settings">Notification settings</string>
+    <string name="notify_conversation_channel_description">Sound, vibration, and importance for this conversation</string>
+    <string name="notify_summary_separator">, </string>
+    <plurals name="notify_summary_more">
+        <item quantity="one">%1$d more conversation</item>
+        <item quantity="other">%1$d more conversations</item>
+    </plurals>
+</resources>

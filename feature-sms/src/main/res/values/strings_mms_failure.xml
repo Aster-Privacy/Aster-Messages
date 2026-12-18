@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mms_failure_mobile_data_off_notification">Can\'t download this multimedia message because mobile data is off. To download it, turn on mobile data, then open the conversation.</string>
+    <string name="mms_failure_mobile_data_off_conversation">Mobile data is off. Turn on mobile data, then tap to try again. Error code %1$s</string>
+    <string name="mms_failure_no_mobile_network_notification">Can\'t download this multimedia message because there\'s no mobile network connection. Multimedia messages download over mobile data, even when you\'re on Wi-Fi. To download it, check your mobile connection, then open the conversation.</string>
+    <string name="mms_failure_no_mobile_network_conversation">No mobile network connection. Multimedia messages need mobile data. Tap to try again. Error code %1$s</string>
+    <string name="mms_failure_mms_settings_missing_notification">Can\'t download this multimedia message because your phone has no multimedia message settings for this SIM. To fix this, add your carrier\'s MMS access point (APN) in your mobile network settings, then open the conversation.</string>
+    <string name="mms_failure_mms_settings_missing_conversation">Your SIM has no MMS access point (APN). Add it in mobile network settings, then tap to try again. Error code %1$s</string>
+    <string name="mms_failure_carrier_unreachable_notification">Can\'t reach your carrier\'s multimedia message service. Check that mobile data is on and that your access point (APN) includes MMS, then open the conversation to try again.</string>
+    <string name="mms_failure_carrier_unreachable_conversation">Can\'t reach your carrier\'s multimedia message service. Check mobile data and your APN, then tap to try again. Error code %1$s</string>
+    <string name="mms_failure_carrier_refused_notification">Your carrier didn\'t allow this multimedia message to download. If this keeps happening, ask your carrier whether multimedia messages are included in your plan.</string>
+    <string name="mms_failure_carrier_refused_conversation">Your carrier didn\'t allow this download. Tap to try again. Error code %1$s</string>
+    <string name="mms_failure_message_expired_notification">This multimedia message is no longer available from your carrier. Ask the sender to send it again.</string>
+    <string name="mms_failure_message_expired_conversation">This message is no longer available from your carrier. Ask the sender to send it again. Error code %1$s</string>
+    <string name="mms_failure_sim_unavailable_notification">Can\'t download this multimedia message because the SIM it arrived on isn\'t active. To download it, turn on that SIM, then open the conversation.</string>
+    <string name="mms_failure_sim_unavailable_conversation">The SIM this message arrived on isn\'t active. Turn it on, then tap to try again. Error code %1$s</string>
+    <string name="mms_failure_network_error_notification">Can\'t download this multimedia message because of a network error. To try again, open the conversation.</string>
+    <string name="mms_failure_network_error_conversation">Network error. Tap to try again. Error code %1$s</string>
+    <string name="mms_failure_open_mobile_network_settings">Mobile network settings</string>
+    <string name="mms_failure_open_apn_settings">Access point settings</string>
+</resources>

@@ -1,0 +1,8 @@
+Bug fixes and improvements:
+
+- The conversation list shows the right preview after you delete a message.
+- Scheduled picture messages keep their subject and the message you replied to.
+- If you undo a send, the text returns without replacing what you typed since.
+- When you turn on app lock, earlier notifications are cleared.
+- If an attachment can't be added, a notice tells you.
+- This update fixes issues with the recycle bin, sign-up, and app lock.

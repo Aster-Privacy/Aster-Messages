@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="account_guard_title">Approve this sign-in</string>
+    <string name="account_guard_starting">Sending the approval request…</string>
+    <string name="account_guard_waiting_subtitle">Your account uses Aster Guard. On a device you already approved, open Aster Mail and approve this sign-in. When it asks, choose this number:</string>
+    <string name="account_guard_number_label">Matching number %1$d</string>
+    <string name="account_guard_seconds_left">The request expires in %1$d:%2$02d.</string>
+    <string name="account_guard_code_label">Code from your other device</string>
+    <string name="account_guard_code_helper">If your other device shows a code instead, enter it here.</string>
+    <string name="account_guard_code_submit">Submit code</string>
+    <string name="account_guard_wrong_code">That code doesn\'t match. Check your other device and try again.</string>
+    <string name="account_guard_retry_after">Too many tries. Wait %1$d seconds, and then try again.</string>
+    <string name="account_guard_network">Can\'t reach Aster right now. Aster keeps checking for your approval.</string>
+    <string name="account_guard_lost_device">Can\'t use your other devices?</string>
+    <string name="account_guard_approved">Approved. Signing you in…</string>
+    <string name="account_guard_paused">New sign-in requests are paused for this account. Wait %1$d seconds, and then try again.</string>
+    <string name="account_guard_retry">Try again</string>
+    <string name="account_guard_back_to_sign_in">Back to sign in</string>
+    <string name="account_guard_denied_title">Sign-in denied</string>
+    <string name="account_guard_denied_body">This sign-in was denied on one of your devices. If you didn\'t deny it, change your password in Aster Mail.</string>
+    <string name="account_guard_expired_title">Request expired</string>
+    <string name="account_guard_expired_body">Nobody approved this sign-in in time. To try again, sign in again.</string>
+    <string name="account_guard_held_title">Sign-in on hold</string>
+    <string name="account_guard_held_body">This sign-in is waiting for a security delay to end. You can sign in after %1$s.</string>
+    <string name="account_guard_held_body_unknown">This sign-in is waiting for a security delay to end. Try again later.</string>
+    <string name="account_guard_failed_title">Can\'t finish sign-in</string>
+    <string name="account_guard_failed_body">Something went wrong while approving this sign-in. Sign in again to start a new request.</string>
+    <string name="account_guard_error_network">Can\'t reach Aster. Check your connection, and then try again.</string>
+    <string name="account_guard_error_unavailable">Sign-in approval isn\'t available right now. Try again later.</string>
+    <string name="account_guard_error_generic">Something went wrong. Try again.</string>
+    <string name="account_guard_error_no_lock_screen">To sign in to an account that uses Aster Guard, set a screen lock on this phone in Settings, and then try again.</string>
+    <string name="account_guard_rescue_title">Use your rescue code</string>
+    <string name="account_guard_rescue_body">Enter the rescue code you saved when you turned on Aster Guard. Your other devices get a notice and can stop this request during a waiting period.</string>
+    <string name="account_guard_rescue_label">Rescue code</string>
+    <string name="account_guard_rescue_submit">Use rescue code</string>
+    <string name="account_guard_rescue_cancel">Wait for approval instead</string>
+    <string name="account_guard_rescue_invalid">That rescue code isn\'t valid. Check it, and then try again.</string>
+    <string name="account_guard_rescue_waiting_title">Rescue request sent</string>
+    <string name="account_guard_rescue_waiting_body">Your other devices can stop this request until %1$s. After that, sign in again with your password.</string>
+    <string name="account_guard_rescue_waiting_body_unknown">Your other devices can stop this request during the waiting period. After it ends, sign in again with your password.</string>
+    <string name="account_guard_rescue_applied_title">Rescue complete</string>
+    <string name="account_guard_rescue_applied_body">The waiting period ended. Sign in again with your password.</string>
+    <string name="account_guard_rescue_stopped_title">Rescue stopped</string>
+    <string name="account_guard_rescue_stopped_body">One of your devices stopped this rescue request, so it was canceled.</string>
+</resources>
