@@ -1,0 +1,9 @@
+What's new:
+
+- Aster Messages is now open source.
+- Copied phone numbers and photos are hidden from clipboard previews and clear after a minute.
+
+Fixed:
+
+- A picture message interrupted while sending now tries again instead of staying stuck.
+- Photos you send no longer carry hidden details such as when they were taken.

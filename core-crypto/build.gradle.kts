@@ -26,6 +26,7 @@ plugins {
 android {
     namespace = "org.astermail.android.crypto"
     compileSdk = 37
+    ndkVersion = "27.2.12479018"
 
     defaultConfig {
         minSdk = 29
