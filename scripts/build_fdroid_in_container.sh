@@ -75,11 +75,14 @@ if [ ! -d "$ndk_dir" ]; then
 fi
 export ANDROID_NDK_HOME="$ndk_dir"
 cd app
+if ! command -v cc >/dev/null; then
+  apt-get update -qq
+  apt-get install -y -qq --no-install-recommends gcc libc6-dev >/dev/null
+fi
 curl -fsSL -o /tmp/rustup-init.sh https://sh.rustup.rs
-sh /tmp/rustup-init.sh -y --default-toolchain none --profile minimal
+sh /tmp/rustup-init.sh -y --default-toolchain 1.92.0 --profile minimal
 source "$HOME/.cargo/env"
-(cd ../rust/aster-crypto-ffi && rustup toolchain install)
-cargo install cargo-ndk --version 4.1.2 --locked
+(cd ../rust/aster-crypto-ffi && rustup toolchain install && cargo install cargo-ndk --version 4.1.2 --locked)
 bash ../rust/aster-crypto-ffi/scripts/build_android.sh
 gradlew-fdroid assembleRelease bundleRelease
 cp build/outputs/apk/release/app-release-unsigned.apk /out/app-release-unsigned.apk
