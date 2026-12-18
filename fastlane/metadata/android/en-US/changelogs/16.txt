@@ -1,6 +1,7 @@
+Aster Messages 1.0 is here, and the app is now open source.
+
 What's new:
 
-- Aster Messages is now open source.
 - Copied phone numbers and photos are hidden from clipboard previews and clear after a minute.
 
 Fixed:

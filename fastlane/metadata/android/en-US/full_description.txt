@@ -1,4 +1,4 @@
-Aster Messages is a private, ad-free SMS and MMS app for Android.
+Aster Messages is a private SMS and MMS app for Android.
 
 Your texts stay in your phone's own message store, and the app never uploads them. There's no Aster server between you and the people you text, and there are no ads, trackers, or analytics in the app. When you make Aster Messages your default messaging app, the conversations already on your phone appear right away.
 
@@ -34,4 +34,4 @@ If you have an Aster Mail account, you can sign in to use the same theme and pro
 
 SMS and MMS are carrier protocols, and neither one is encrypted in transit. Aster Messages keeps your messages private on your device, and it doesn't claim to encrypt what your carrier carries.
 
-Aster Messages is free and requires Android 10 or later.
+Aster Messages is free and open source, and it requires Android 10 or later. The source code is at https://github.com/Aster-Privacy/Aster-Messages.

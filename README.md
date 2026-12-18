@@ -12,7 +12,7 @@ Aster Messages keeps your texts in your phone's own message store, the same plac
 
 The app goes online only for features you choose:
 
-- Signing in to an [Aster Mail](https://astermail.org) account or creating one, so your theme follows you between apps. Creating an account, and sometimes signing in, also loads a Cloudflare Turnstile check.
+- Signing in to an [Aster Mail](https://aster.me) account or creating one, so your theme follows you between apps. Creating an account, and sometimes signing in, also loads a Cloudflare Turnstile check.
 - Business logos and link previews, which are both off by default.
 - Chat wallpapers from `aster-wallpapers.pages.dev`. The app downloads thumbnails as you scroll and the full photo when you tap it.
 
