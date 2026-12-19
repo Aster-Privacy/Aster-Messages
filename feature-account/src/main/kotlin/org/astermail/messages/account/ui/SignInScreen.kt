@@ -25,13 +25,6 @@ import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.BackHandler
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -52,10 +45,12 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -66,10 +61,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -94,13 +87,13 @@ import compose.icons.tablericons.Eye
 import compose.icons.tablericons.EyeOff
 import compose.icons.tablericons.Fingerprint
 import compose.icons.tablericons.Lock
-import compose.icons.tablericons.User
 import kotlinx.coroutines.launch
 import org.astermail.android.crypto.NativeCryptoUnavailable
 import org.astermail.android.design.AsterMaterial
+import org.astermail.android.design.AsterExpandVisibility
+import org.astermail.android.design.AsterShapes
 import org.astermail.android.design.AsterSpacing
 import org.astermail.android.design.readable_on
-import org.astermail.android.design.SquircleShape
 import org.astermail.android.design.components.AsterButton
 import org.astermail.android.design.components.AsterGhostButton
 import org.astermail.android.design.components.AsterIconButton
@@ -126,13 +119,9 @@ import org.astermail.messages.account.ui.register.TurnstileWidget
 import org.astermail.messages.account.ui.register.captcha_status_row
 import java.security.GeneralSecurityException
 import org.astermail.messages.sms.util.SafeLog
-import org.astermail.messages.sms.R as SmsR
 
 private const val forgot_password_url = "https://app.astermail.org/forgot-password"
 private const val privacy_url = "https://astermail.org/privacy"
-private val sign_in_wordmark_height = 40.dp
-private const val sign_in_error_enter_ms = 180
-private const val sign_in_error_exit_ms = 150
 
 fun sign_in_error_res(error: Throwable): Int = when (error) {
     is LoginUpgradeRequiredException -> R.string.account_error_login_upgrade_required
@@ -326,29 +315,35 @@ fun SignInScreen(
         }
     }
     var passkey_unavailable by remember { mutableStateOf(false) }
-    val submit_passkey: (Boolean) -> Unit = { trust_device ->
+    val submit_passkey: (Boolean) -> Unit = submit_passkey@{ trust_device ->
+        if (submitting) return@submit_passkey
+        submitting = true
         error_res = null
         scope.launch {
-            var rp_id: String? = null
-            repo.sign_in_with_passkey(full_email(), step.password, trust_device) { options ->
-                rp_id = options.rpId
-                request_passkey_assertion(context, options)
-            }.fold(
-                onSuccess = { handle_success() },
-                onFailure = { failure ->
-                    when {
-                        failure is PasskeyCancelledException -> Unit
-                        failure is PasskeyUnavailableException -> {
-                            passkey_unavailable = true
-                            val verified = rp_id?.let { passkeys_verified_for_app(context, it) }
-                            error_res = passkey_unavailable_message(second_factor, verified)
+            try {
+                var rp_id: String? = null
+                repo.sign_in_with_passkey(full_email(), step.password, trust_device) { options ->
+                    rp_id = options.rpId
+                    request_passkey_assertion(context, options)
+                }.fold(
+                    onSuccess = { handle_success() },
+                    onFailure = { failure ->
+                        when {
+                            failure is PasskeyCancelledException -> Unit
+                            failure is PasskeyUnavailableException -> {
+                                passkey_unavailable = true
+                                val verified = rp_id?.let { passkeys_verified_for_app(context, it) }
+                                error_res = passkey_unavailable_message(second_factor, verified)
+                            }
+                            failure is PasskeyFailedException -> error_res = R.string.account_error_passkey_failed
+                            is_passkey_challenge_expired(failure) -> error_res = R.string.account_error_passkey_timed_out
+                            else -> handle_failure(failure)
                         }
-                        failure is PasskeyFailedException -> error_res = R.string.account_error_passkey_failed
-                        is_passkey_challenge_expired(failure) -> error_res = R.string.account_error_passkey_timed_out
-                        else -> handle_failure(failure)
-                    }
-                },
-            )
+                    },
+                )
+            } finally {
+                submitting = false
+            }
         }
     }
     if (guard_active) {
@@ -467,22 +462,16 @@ fun SignInScreen(
             .systemBarsPadding()
             .imePadding(),
     ) {
-        auth_centered_column(horizontal_padding = 0.dp) {
-            Image(
-                painter = painterResource(SmsR.drawable.aster_wordmark),
-                contentDescription = null,
-                modifier = Modifier.height(sign_in_wordmark_height),
+        Column(modifier = Modifier.fillMaxSize()) {
+            AsterTopBar(
+                title = "",
+                on_back = on_back,
             )
 
-            Spacer(Modifier.height(AsterSpacing.xl))
-
-            aster_variant_body(fields, callbacks, email_focus, password_focus)
+            auth_centered_column {
+                aster_variant_body(fields, callbacks, email_focus, password_focus)
+            }
         }
-
-        AsterTopBar(
-            title = "",
-            on_back = on_back,
-        )
     }
 }
 
@@ -524,30 +513,12 @@ private fun aster_variant_body(
 ) {
     val colors = AsterMaterial.colors
     Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = AsterSpacing.xxl),
+        modifier = Modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Spacer(Modifier.height(AsterSpacing.xl))
+        auth_title(title = stringResource(R.string.account_sign_in_title))
 
-        Text(
-            text = stringResource(R.string.account_sign_in_title),
-            color = colors.text_primary,
-            fontSize = 30.sp,
-            fontWeight = FontWeight.ExtraBold,
-            letterSpacing = (-0.3).sp,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.semantics { heading() },
-        )
-
-        Spacer(Modifier.height(AsterSpacing.xl))
-
-        AnimatedVisibility(
-            visible = fields.error_message != null,
-            enter = expandVertically(tween(sign_in_error_enter_ms)) + fadeIn(tween(sign_in_error_enter_ms)),
-            exit = shrinkVertically(tween(sign_in_error_exit_ms)) + fadeOut(tween(sign_in_error_exit_ms)),
-        ) {
+        AsterExpandVisibility(visible = fields.error_message != null) {
             var last_error by remember { mutableStateOf("") }
             fields.error_message?.let { last_error = it }
             Column(
@@ -574,13 +545,6 @@ private fun aster_variant_body(
             keyboard_actions = KeyboardActions(
                 onNext = { password_focus.requestFocus() },
             ),
-            leading_icon = {
-                Icon(
-                    imageVector = TablerIcons.User,
-                    contentDescription = null,
-                    tint = colors.text_muted,
-                )
-            },
             content_type = ContentType.Username,
             modifier = Modifier.focusRequester(email_focus),
         )
@@ -612,13 +576,6 @@ private fun aster_variant_body(
             keyboard_actions = KeyboardActions(
                 onDone = { cb.on_submit() },
             ),
-            leading_icon = {
-                Icon(
-                    imageVector = TablerIcons.Lock,
-                    contentDescription = null,
-                    tint = colors.text_muted,
-                )
-            },
             trailing_icon = {
                 AsterIconButton(
                     icon = if (fields.password_visible) TablerIcons.EyeOff else TablerIcons.Eye,
@@ -639,14 +596,19 @@ private fun aster_variant_body(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.End,
         ) {
-            AsterGhostButton(
-                label = stringResource(R.string.account_forgot_password),
-                onClick = cb.on_forgot_password,
-                enabled = !fields.is_loading,
+            Text(
+                text = stringResource(R.string.account_forgot_password),
+                color = colors.text_secondary,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Medium,
+                modifier = Modifier
+                    .clip(RoundedCornerShape(8.dp))
+                    .clickable(enabled = !fields.is_loading, role = Role.Button, onClick = cb.on_forgot_password)
+                    .padding(horizontal = AsterSpacing.xs, vertical = AsterSpacing.md),
             )
         }
 
-        Spacer(Modifier.height(AsterSpacing.md))
+        Spacer(Modifier.height(AsterSpacing.lg))
 
         if (fields.captcha_required) {
             TurnstileWidget(
@@ -789,9 +751,17 @@ private fun TotpVerifyScreen(
 
                 Spacer(Modifier.height(AsterSpacing.xl))
 
-                if (error_message != null) {
-                    error_banner(error_message)
-                    Spacer(Modifier.height(AsterSpacing.md))
+                var held_error by remember { mutableStateOf(error_message) }
+                LaunchedEffect(error_message) { if (error_message != null) held_error = error_message }
+                AsterExpandVisibility(visible = error_message != null) {
+                    Column(
+                        modifier = Modifier.semantics {
+                            liveRegion = LiveRegionMode.Polite
+                        },
+                    ) {
+                        error_banner(error_message ?: held_error.orEmpty())
+                        Spacer(Modifier.height(AsterSpacing.md))
+                    }
                 }
 
                 if (no_method_left) {
@@ -932,7 +902,7 @@ internal fun error_banner(message: String) {
             .fillMaxWidth()
             .background(
                 color = colors.danger,
-                shape = SquircleShape(18.dp),
+                shape = AsterShapes.island,
             )
             .padding(horizontal = AsterSpacing.lg, vertical = AsterSpacing.md),
     ) {

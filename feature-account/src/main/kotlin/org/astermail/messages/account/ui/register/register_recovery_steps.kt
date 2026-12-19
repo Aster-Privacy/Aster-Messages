@@ -70,6 +70,7 @@ import org.astermail.android.design.components.DialogConfirmStyle
 import org.astermail.android.design.island_surface_color
 import org.astermail.messages.account.R
 import org.astermail.messages.account.ui.auth_centered_column
+import org.astermail.messages.account.ui.auth_title
 import org.astermail.messages.account.ui.secure_screen
 
 private const val recovery_backup_warning_alpha = 0.12f
@@ -89,17 +90,10 @@ internal fun register_recovery_step(
     var show_skip_warning by remember { mutableStateOf(false) }
 
     auth_centered_column {
-        register_step_title(stringResource(R.string.register_recovery_codes_title))
-        Spacer(Modifier.height(AsterSpacing.sm))
-        Text(
-            text = stringResource(R.string.register_recovery_codes_message),
-            color = colors.text_tertiary,
-            fontSize = 14.sp,
-            lineHeight = 20.sp,
-            textAlign = TextAlign.Center,
+        auth_title(
+            title = stringResource(R.string.register_recovery_codes_title),
+            subtitle = stringResource(R.string.register_recovery_codes_message),
         )
-
-        Spacer(Modifier.height(AsterSpacing.xl))
 
         Column(
             modifier = Modifier
@@ -226,17 +220,10 @@ internal fun register_recovery_email_step(
     val can_continue = recovery_email.isNotBlank() && !is_saving
 
     auth_centered_column {
-        register_step_title(stringResource(R.string.register_recovery_email_title))
-        Spacer(Modifier.height(AsterSpacing.sm))
-        Text(
-            text = stringResource(R.string.register_recovery_email_desc),
-            color = colors.text_tertiary,
-            fontSize = 14.sp,
-            lineHeight = 20.sp,
-            textAlign = TextAlign.Center,
+        auth_title(
+            title = stringResource(R.string.register_recovery_email_title),
+            subtitle = stringResource(R.string.register_recovery_email_desc),
         )
-
-        Spacer(Modifier.height(AsterSpacing.xl))
 
         register_step_error(error_message)
 

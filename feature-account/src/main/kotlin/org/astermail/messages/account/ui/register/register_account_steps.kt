@@ -90,6 +90,7 @@ import compose.icons.tablericons.Check
 import compose.icons.tablericons.Eye
 import compose.icons.tablericons.EyeOff
 import compose.icons.tablericons.Lock
+import org.astermail.android.design.AsterExpandVisibility
 import org.astermail.android.design.AsterMaterial
 import org.astermail.android.design.AsterSpacing
 import org.astermail.android.design.components.AsterButton
@@ -97,14 +98,12 @@ import org.astermail.android.design.components.AsterIconButton
 import org.astermail.android.design.components.AsterTextField
 import org.astermail.messages.account.R
 import org.astermail.messages.account.ui.auth_centered_column
+import org.astermail.messages.account.ui.auth_title
 import org.astermail.messages.account.ui.domain_toggle
 import org.astermail.messages.account.ui.error_banner
 import org.astermail.messages.account.ui.secure_screen
 import org.astermail.messages.sms.R as SmsR
 
-private val register_wordmark_height = 40.dp
-private const val register_error_enter_ms = 180
-private const val register_error_exit_ms = 150
 private const val register_password_min_length = 12
 private const val register_display_name_max_length = 100
 private const val register_strength_rule_count = 4
@@ -124,26 +123,8 @@ internal fun is_register_username_valid(username: String): Boolean =
     username.replace(".", "").length in 3..40
 
 @Composable
-internal fun register_step_title(text: String) {
-    Text(
-        text = text,
-        color = AsterMaterial.colors.text_primary,
-        fontSize = 30.sp,
-        lineHeight = 36.sp,
-        fontWeight = FontWeight.ExtraBold,
-        letterSpacing = (-0.3).sp,
-        textAlign = TextAlign.Center,
-        modifier = Modifier.semantics { heading() },
-    )
-}
-
-@Composable
 internal fun register_step_error(message: String?) {
-    AnimatedVisibility(
-        visible = message != null,
-        enter = expandVertically(tween(register_error_enter_ms)) + fadeIn(tween(register_error_enter_ms)),
-        exit = shrinkVertically(tween(register_error_exit_ms)) + fadeOut(tween(register_error_exit_ms)),
-    ) {
+    AsterExpandVisibility(visible = message != null) {
         var last_error by remember { mutableStateOf("") }
         message?.let { last_error = it }
         Column(
@@ -197,24 +178,10 @@ internal fun register_username_step(
     val can_continue = is_register_username_valid(username)
 
     auth_centered_column {
-        Image(
-            painter = painterResource(SmsR.drawable.aster_wordmark),
-            contentDescription = null,
-            modifier = Modifier.height(register_wordmark_height),
+        auth_title(
+            title = stringResource(R.string.register_title),
+            subtitle = stringResource(R.string.register_subtitle),
         )
-
-        Spacer(Modifier.height(AsterSpacing.xxl))
-
-        register_step_title(stringResource(R.string.register_title))
-        Spacer(Modifier.height(6.dp))
-        Text(
-            text = stringResource(R.string.register_subtitle),
-            color = colors.text_tertiary,
-            fontSize = 14.sp,
-            textAlign = TextAlign.Center,
-        )
-
-        Spacer(Modifier.height(AsterSpacing.xl))
 
         register_step_error(error_message)
 
@@ -448,9 +415,7 @@ internal fun register_password_step(
     val can_submit = score == register_strength_rule_count && passwords_match && captcha_ok
 
     auth_centered_column {
-        register_step_title(stringResource(R.string.register_secure_your_account))
-
-        Spacer(Modifier.height(AsterSpacing.xl))
+        auth_title(title = stringResource(R.string.register_secure_your_account))
 
         register_step_error(error_message)
 
