@@ -619,10 +619,13 @@ private fun resolve_color_theme(key: String): ColorThemeId =
 private fun NavHostController.is_settled(): Boolean =
     currentBackStackEntry?.lifecycle?.currentState?.isAtLeast(Lifecycle.State.RESUMED) == true
 
+private val nav_gate = nav_tap_gate()
+private val pop_gate = nav_tap_gate()
+
 private fun NavHostController.safe_pop() {
-    if (is_settled() && previousBackStackEntry != null) popBackStack()
+    if (is_settled() && previousBackStackEntry != null && pop_gate.try_pass(android.os.SystemClock.uptimeMillis())) popBackStack()
 }
 
 private fun NavHostController.safe_navigate(route: String, single_top: Boolean = true) {
-    if (is_settled()) navigate(route) { launchSingleTop = single_top }
+    if (is_settled() && nav_gate.try_pass(android.os.SystemClock.uptimeMillis())) navigate(route) { launchSingleTop = single_top }
 }
