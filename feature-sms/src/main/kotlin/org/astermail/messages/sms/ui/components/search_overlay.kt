@@ -178,8 +178,9 @@ private const val message_cap = 20
 private const val tap_guard_ms = 600L
 private const val focus_attempts = 12
 private const val min_number_digits = 3
-private val field_height = 52.dp
+private val field_height = 48.dp
 private val field_margin = 16.dp
+private val field_shape = SquircleShape(24.dp)
 private val field_font_size = 16.sp
 private val field_line_height = 22.sp
 private val result_hairline_inset = 70.dp
@@ -602,18 +603,18 @@ private fun search_field(
             .fillMaxWidth()
             .padding(start = field_margin, end = field_margin, top = AsterSpacing.sm)
             .height(field_height)
-            .clip(CircleShape)
+            .clip(field_shape)
             .background(search_field_bg_color(colors))
-            .padding(start = AsterSpacing.xs, end = AsterSpacing.sm),
+            .padding(start = AsterSpacing.xs, end = AsterSpacing.xs),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         field_icon_button(
             icon = TablerIcons.ArrowLeft,
             description = resources.getString(R.string.action_back),
             tint = colors.text_secondary,
+            size = icon_button_size.compact,
             on_click = on_back,
         )
-        Spacer(Modifier.width(AsterSpacing.xs))
         Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
             if (query.isEmpty()) {
                 Text(
@@ -644,9 +645,9 @@ private fun search_field(
             )
         }
         if (query.isNotEmpty()) {
-            Spacer(Modifier.width(AsterSpacing.xs))
             field_icon_button(
                 icon = TablerIcons.X,
+                size = icon_button_size.compact,
                 description = resources.getString(R.string.ui_search_clear),
                 tint = colors.text_secondary,
                 on_click = {
@@ -654,13 +655,6 @@ private fun search_field(
                     runCatching { focus.requestFocus() }
                     keyboard?.show()
                 },
-            )
-        } else {
-            Icon(
-                imageVector = TablerIcons.Search,
-                contentDescription = null,
-                tint = colors.text_muted,
-                modifier = Modifier.padding(end = AsterSpacing.xs).size(20.dp),
             )
         }
     }
