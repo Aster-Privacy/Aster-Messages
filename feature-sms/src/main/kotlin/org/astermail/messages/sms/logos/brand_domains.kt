@@ -60,10 +60,25 @@ fun registrable_domain(host: String): String? {
     return domain
 }
 
+private const val max_domain_token_chars = 300
+
+private val domain_token_break = Regex("\\s+")
+
+private fun domain_candidates(text: String): Sequence<MatchResult> =
+    text.split(domain_token_break).asSequence()
+        .filter { it.length in 4..max_domain_token_chars && it.contains('.') }
+        .flatMap { token ->
+            try {
+                domain_pattern.findAll(token).toList()
+            } catch (e: StackOverflowError) {
+                emptyList()
+            }
+        }
+
 fun extract_domains(text: String): List<String> {
     val out = LinkedHashSet<String>()
     val bounded = if (text.length > max_domain_scan_chars) text.substring(0, max_domain_scan_chars) else text
-    domain_pattern.findAll(bounded).forEach { match ->
+    domain_candidates(bounded).forEach { match ->
         val explicit = match.groupValues[1].isNotEmpty() || match.groupValues[2].isNotEmpty()
         val host = match.groupValues[3].lowercase()
         val tld = host.substringAfterLast('.')

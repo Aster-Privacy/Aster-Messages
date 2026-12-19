@@ -62,4 +62,19 @@ class SearchIndexBoundsTest {
         repeat(100) { SearchIndex.append_part(builder, "b".repeat(10_000)) }
         assertTrue(builder.length <= SearchIndex.max_index_chars + 100)
     }
+
+    @Test
+    fun long_link_is_found_on_a_small_stack() {
+        val linked = "https://example.com/" + "a.".repeat(1_000)
+        val bits = on_small_stack { SearchIndex.text_bits(linked) }
+        assertEquals(SearchIndex.bit_link, bits and SearchIndex.bit_link)
+    }
+
+    private fun <T> on_small_stack(block: () -> T): T {
+        var result: Result<T>? = null
+        val worker = Thread(null, { result = runCatching(block) }, "small_stack", 256L * 1024)
+        worker.start()
+        worker.join()
+        return result!!.getOrThrow()
+    }
 }
