@@ -7,6 +7,9 @@
     </plurals>
     <string name="details_block_group_body">%1$s からの通知が届かなくなります。</string>
     <string name="search_flagged_label">迷惑メッセージまたはブロック済み</string>
+    <string name="inbox_pinned_state">固定済み</string>
+    <string name="settings_confirm_swipe">スワイプ操作を確認</string>
+    <string name="settings_confirm_swipe_body">スワイプで会話を削除する前に確認します</string>
     <plurals name="thread_recipient_count">
         <item quantity="other">受信者 %1$d 人</item>
     </plurals>
