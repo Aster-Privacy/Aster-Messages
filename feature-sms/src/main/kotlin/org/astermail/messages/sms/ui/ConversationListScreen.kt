@@ -246,6 +246,9 @@ private val drag_max_step = 22.dp
 
 private enum class inbox_filter { all, unread, unknown, archived }
 
+internal fun delete_needs_confirm(count: Int, confirm_delete: Boolean, from_swipe: Boolean, confirm_swipe: Boolean): Boolean =
+    if (from_swipe && count == 1) confirm_swipe else confirm_delete || count > 1
+
 private fun available_filter(index: Int, show_unknown: Boolean, show_archived: Boolean): inbox_filter =
     when (val picked = inbox_filter.entries.getOrElse(index) { inbox_filter.all }) {
         inbox_filter.unknown -> if (show_unknown) picked else inbox_filter.all
@@ -585,9 +588,9 @@ fun ConversationListScreen(
         }
     }
 
-    fun request_delete(ids: Set<Long>) {
+    fun request_delete(ids: Set<Long>, from_swipe: Boolean = false) {
         if (ids.isEmpty()) return
-        if (settings.confirm_delete || ids.size > 1) {
+        if (delete_needs_confirm(ids.size, settings.confirm_delete, from_swipe, settings.confirm_swipe)) {
             pending_delete = ids
             show_delete = true
         } else {
@@ -716,7 +719,7 @@ fun ConversationListScreen(
         when (choice) {
             SwipeActionChoice.none -> reset_token++
             SwipeActionChoice.archive -> set_archived(setOf(id), !archived_view)
-            SwipeActionChoice.delete -> request_delete(setOf(id))
+            SwipeActionChoice.delete -> request_delete(setOf(id), from_swipe = true)
             SwipeActionChoice.read -> {
                 reset_token++
                 if (conversation.is_unread) mark_read(setOf(id)) else mark_unread(setOf(id))

@@ -35,6 +35,8 @@
     <string name="settings_keep_screen_on_body">The screen stays on while a conversation is open</string>
 
     <string name="settings_section_swipe">Swipe actions</string>
+    <string name="settings_confirm_swipe">Confirm swipe actions</string>
+    <string name="settings_confirm_swipe_body">Ask before a swipe deletes a conversation</string>
     <string name="settings_swipe_right">Swipe right</string>
     <string name="settings_swipe_left">Swipe left</string>
     <string name="settings_swipe_none">None</string>
