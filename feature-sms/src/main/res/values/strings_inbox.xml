@@ -18,6 +18,7 @@
     <string name="inbox_empty_unknown_body">Texts from numbers outside your contacts appear here.</string>
     <string name="inbox_empty_archived_title">No archived conversations</string>
     <string name="inbox_loading">Loading conversations</string>
+    <string name="inbox_pinned_state">Pinned</string>
     <plurals name="inbox_unread_state">
         <item quantity="one">%1$d unread message</item>
         <item quantity="other">%1$d unread messages</item>

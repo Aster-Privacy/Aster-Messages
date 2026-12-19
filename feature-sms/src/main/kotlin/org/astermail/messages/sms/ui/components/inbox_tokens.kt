@@ -42,11 +42,11 @@ val inbox_card_content_padding = 16.dp
 val inbox_group_corner = 18.dp
 val inbox_group_inner_corner = 6.dp
 val inbox_group_split = 3.dp
-val inbox_row_min_height = 76.dp
-val inbox_row_vertical_padding = 12.dp
-val inbox_avatar_size = 52.dp
+val inbox_row_min_height = 72.dp
+val inbox_row_vertical_padding = 8.dp
+val inbox_avatar_size = 40.dp
 val inbox_line_gap = 2.dp
-val inbox_unread_dot = 8.dp
+val inbox_unread_dot = 7.dp
 val inbox_unread_gutter = 16.dp
 val inbox_row_end_padding = 16.dp
 val inbox_avatar_text_gap = 12.dp
@@ -118,3 +118,20 @@ fun search_field_bg_color(colors: AsterSemanticColors): Color =
 fun incoming_bubble_color(colors: AsterSemanticColors): Color =
     shift_lightness(colors.bg_primary, if (colors.is_dark) 0.07f else -0.06f)
 
+private const val read_title_fade = 0.34f
+private const val read_snippet_fade = 0.56f
+private const val unread_snippet_fade = 0.30f
+
+private fun fade_toward_surface(colors: AsterSemanticColors, amount: Float): Color {
+    val surface = if (colors.is_glass) colors.solid_bg else colors.bg_primary
+    return androidx.compose.ui.graphics.lerp(colors.text_primary, surface.copy(alpha = 1f), amount)
+}
+
+fun inbox_title_color(colors: AsterSemanticColors, unread: Boolean): Color =
+    if (unread) colors.text_primary else fade_toward_surface(colors, read_title_fade)
+
+fun inbox_snippet_color(colors: AsterSemanticColors, unread: Boolean): Color =
+    fade_toward_surface(colors, if (unread) unread_snippet_fade else read_snippet_fade)
+
+fun inbox_time_color(colors: AsterSemanticColors, unread: Boolean): Color =
+    if (unread) colors.accent_blue else fade_toward_surface(colors, read_snippet_fade)
