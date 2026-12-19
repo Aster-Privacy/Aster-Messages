@@ -25,6 +25,7 @@ import android.content.Context
 import android.telephony.PhoneNumberUtils
 import android.telephony.TelephonyManager
 import org.astermail.messages.sms.util.format_for_display
+import org.astermail.messages.sms.util.install_display_formatter
 import org.astermail.messages.sms.util.install_number_matching
 import org.astermail.messages.sms.util.national_dial_string
 import org.astermail.messages.sms.util.normalize_address
@@ -42,6 +43,7 @@ class PhoneFormatter(private val context: Context) {
 
     init {
         install_number_matching({ country_iso() }, ::platform_e164)
+        install_display_formatter(::platform_display)
     }
 
     fun country_iso(): String {
@@ -89,6 +91,9 @@ class PhoneFormatter(private val context: Context) {
         e164_cache[cache_key] = result
         return result.ifEmpty { null }
     }
+
+    private fun platform_display(e164: String): String? =
+        runCatching { PhoneNumberUtils.formatNumber(e164, country_iso()) }.getOrNull()
 
     private fun compute_format(address: String): String {
         val normalized = normalize_address(address)
