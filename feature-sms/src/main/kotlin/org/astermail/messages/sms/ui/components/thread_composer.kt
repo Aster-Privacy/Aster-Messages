@@ -351,7 +351,7 @@ fun thread_composer(
                                 enabled = phase == composer_voice_phase.idle,
                                 label = plus_label,
                                 rest_tint = glyph,
-                                open_tint = accent,
+                                open_tint = glyph,
                                 on_click = on_plus,
                             )
                         }

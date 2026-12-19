@@ -95,10 +95,9 @@ import compose.icons.tablericons.Photo
 import compose.icons.tablericons.User
 import org.astermail.android.design.AsterDuration
 import org.astermail.android.design.AsterEasing
-import org.astermail.android.design.AsterRadius
 import org.astermail.android.design.AsterScale
+import org.astermail.android.design.AsterShapes
 import org.astermail.android.design.AsterSpacing
-import org.astermail.android.design.SquircleShape
 import org.astermail.android.design.aster_reduce_motion
 import org.astermail.android.design.components.aster_menu_border_color
 import org.astermail.android.design.components.aster_menu_surface_color
@@ -107,18 +106,17 @@ import org.astermail.messages.sms.R
 import org.astermail.messages.sms.ui.components.attachment_kind
 import org.astermail.messages.sms.ui.components.thread_font_family
 
-private val menu_shape = SquircleShape(16.dp)
-private val item_shape = SquircleShape(AsterRadius.md)
+private val menu_shape = AsterShapes.island
 private val menu_edge = AsterSpacing.island_gap
 private val menu_gap = AsterSpacing.sm
-private val menu_padding = 6.dp
+private val menu_padding = 4.dp
 private val menu_min_width = 220.dp
 private val menu_max_width = 280.dp
-private val menu_elevation = 18.dp
-private val item_min_height = 48.dp
+private val menu_elevation = 3.dp
+private val item_min_height = 44.dp
 private val item_padding_h = 12.dp
-private val item_icon_size = 20.dp
-private val item_icon_gap = 14.dp
+private val item_icon_size = 18.dp
+private val item_icon_gap = 12.dp
 private val scrim_fade = 40.dp
 private const val enter_ms = AsterDuration.short_4
 private const val exit_ms = 150
@@ -268,19 +266,13 @@ fun composer_attach_menu(
                     scaleY = s
                     transformOrigin = TransformOrigin(if (rtl) 1f else 0f, 1f)
                 }
-                .shadow(
-                    elevation = menu_elevation,
-                    shape = menu_shape,
-                    clip = false,
-                    ambientColor = Color.Black.copy(alpha = 0.12f),
-                    spotColor = Color.Black.copy(alpha = 0.2f),
-                )
+                .shadow(elevation = menu_elevation, shape = menu_shape, clip = false)
                 .clip(menu_shape)
                 .background(surface)
                 .border(0.5.dp, edge_color, menu_shape)
                 .widthIn(min = menu_min_width, max = menu_max_width)
                 .semantics { paneTitle = pane }
-                .padding(menu_padding),
+                .padding(vertical = menu_padding),
         ) {
             entries.forEach { entry ->
                 attach_item(
@@ -341,7 +333,6 @@ private fun attach_item(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(item_shape)
             .clickable(
                 interactionSource = interaction,
                 indication = ripple(bounded = true, color = colors.text_secondary),

@@ -67,7 +67,7 @@ import org.astermail.android.design.components.AsterIconButton
 import org.astermail.android.design.components.AsterSheetRow
 import org.astermail.android.design.components.AsterTopBar
 import org.astermail.android.design.components.DialogConfirmStyle
-import org.astermail.android.design.components.aster_menu
+import org.astermail.android.design.messages_menu
 import org.astermail.android.design.components.aster_menu_item
 import org.astermail.android.design.local_aster_colors
 import org.astermail.messages.sms.R
@@ -446,7 +446,7 @@ private fun recycle_overflow(
             enabled = enabled,
             onClick = { open = true },
         )
-        aster_menu(expanded = open, on_dismiss = { open = false }) {
+        messages_menu(expanded = open, on_dismiss = { open = false }) {
             aster_menu_item(
                 label = resources.getString(select_label),
                 icon = TablerIcons.ListCheck,

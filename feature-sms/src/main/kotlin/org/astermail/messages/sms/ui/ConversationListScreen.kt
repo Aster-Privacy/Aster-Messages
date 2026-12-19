@@ -158,7 +158,7 @@ import org.astermail.android.design.components.AsterAlertDialog
 import org.astermail.android.design.components.AsterIconButton
 import org.astermail.android.design.components.DialogConfirmStyle
 import org.astermail.android.design.components.aster_menu_item
-import org.astermail.android.design.components.aster_menu
+import org.astermail.android.design.messages_menu
 import org.astermail.android.design.components.aster_jump_button
 import org.astermail.android.design.components.aster_jump_button_shadow_room
 import org.astermail.android.design.components.aster_jump_button_size
@@ -840,7 +840,7 @@ fun ConversationListScreen(
                                         tint = colors.text_primary,
                                         icon_size = header_icon_size,
                                     )
-                                    aster_menu(
+                                    messages_menu(
                                         expanded = overflow_open && select_mode,
                                         on_dismiss = { overflow_open = false },
                                     ) {
@@ -1316,7 +1316,7 @@ private fun list_header(
                     tint = colors.text_primary,
                     icon_size = header_icon_size,
                 )
-                aster_menu(
+                messages_menu(
                     expanded = menu_open,
                     on_dismiss = { menu_open = false },
                 ) {

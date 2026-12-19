@@ -187,7 +187,7 @@ import org.astermail.android.design.components.AsterIconButton
 import org.astermail.android.design.components.AsterSheetRow
 import org.astermail.android.design.components.DialogConfirmStyle
 import org.astermail.android.design.components.aster_menu_item
-import org.astermail.android.design.components.aster_menu
+import org.astermail.android.design.messages_menu
 import org.astermail.android.design.local_aster_colors
 import org.astermail.messages.sms.R
 import org.astermail.messages.sms.contacts.format_address
@@ -1220,7 +1220,7 @@ fun ThreadScreen(
                                 icon_size = 24,
                                 onClick = { show_select_menu = true },
                             )
-                            aster_menu(
+                            messages_menu(
                                 expanded = show_select_menu,
                                 on_dismiss = { show_select_menu = false },
                                 min_width = thread_menu_min_width,
@@ -1500,7 +1500,7 @@ fun ThreadScreen(
                                     content_description = resources.getString(R.string.thread_more),
                                     onClick = { show_menu = true },
                                 )
-                                aster_menu(
+                                messages_menu(
                                     expanded = show_menu,
                                     on_dismiss = { show_menu = false },
                                     min_width = thread_menu_min_width,
@@ -2959,7 +2959,7 @@ private fun info_banner(icon: androidx.compose.ui.graphics.vector.ImageVector, t
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(AsterSpacing.md),
     ) {
-        Icon(imageVector = icon, contentDescription = null, tint = colors.accent_blue, modifier = Modifier.size(22.dp))
+        Icon(imageVector = icon, contentDescription = null, tint = colors.text_secondary, modifier = Modifier.size(22.dp))
         Column {
             if (title != null) {
                 Text(text = title, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = colors.text_primary)

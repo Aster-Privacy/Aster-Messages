@@ -25,12 +25,12 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -86,14 +86,17 @@ import kotlin.math.roundToInt
 import org.astermail.android.design.AsterDuration
 import org.astermail.android.design.AsterEasing
 import org.astermail.android.design.AsterScale
+import org.astermail.android.design.AsterShapes
 import org.astermail.android.design.SquircleShape
+import org.astermail.android.design.accent_container
 import org.astermail.android.design.aster_elevation
 import org.astermail.android.design.aster_reduce_motion
 import org.astermail.android.design.aster_shadow
-import org.astermail.android.design.local_aster_colors
-import org.astermail.android.design.accent_container
 import org.astermail.android.design.bg_elevated
-import org.astermail.android.design.hairline
+import org.astermail.android.design.components.aster_menu_border_color
+import org.astermail.android.design.components.aster_menu_item
+import org.astermail.android.design.components.aster_menu_surface
+import org.astermail.android.design.local_aster_colors
 
 data class thread_menu_action(
     val label: String,
@@ -156,8 +159,8 @@ val thread_menu_reactions: List<String> = listOf("❤️", "😂", "😮", "😢
 private val menu_side_padding = 12.dp
 private val menu_gap = 8.dp
 private val menu_edge_padding = 8.dp
-private val menu_list_width = 250.dp
-private val menu_item_height = 46.dp
+private val menu_list_width = 240.dp
+private val menu_list_inset = 4.dp
 private val menu_list_shape = SquircleShape(16.dp)
 private val bar_item_size = 42.dp
 private val bar_padding = 5.dp
@@ -391,48 +394,21 @@ private fun menu_bar_item(
 
 @Composable
 private fun menu_action_list(actions: List<thread_menu_action>) {
-    val colors = local_aster_colors.current
-    Column(
-        modifier = Modifier
-            .width(menu_list_width)
-            .aster_shadow(aster_elevation.overlay, menu_list_shape)
-            .clip(menu_list_shape)
-            .background(colors.bg_elevated),
+    aster_menu_surface(
+        modifier = Modifier.border(0.5.dp, aster_menu_border_color(), AsterShapes.island),
+        min_width = menu_list_width,
+        max_width = menu_list_width,
     ) {
-        actions.forEachIndexed { index, action ->
-            if (index > 0) {
-                Spacer(
-                    Modifier
-                        .fillMaxWidth()
-                        .height(0.5.dp)
-                        .background(colors.hairline),
-                )
-            }
-            val tint = if (action.destructive) colors.danger else colors.text_primary
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(menu_item_height)
-                    .clickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = ripple(bounded = true),
-                        role = Role.Button,
-                        onClick = action.on_click,
-                    )
-                    .padding(horizontal = 16.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    text = action.label,
-                    color = tint,
-                    fontSize = 16.sp,
-                    lineHeight = 21.sp,
-                    maxLines = 1,
-                    modifier = Modifier.weight(1f),
-                )
-                Icon(action.icon, contentDescription = null, tint = tint, modifier = Modifier.size(20.dp))
-            }
+        Spacer(Modifier.height(menu_list_inset))
+        actions.forEach { action ->
+            aster_menu_item(
+                label = action.label,
+                icon = action.icon,
+                destructive = action.destructive,
+                on_click = action.on_click,
+            )
         }
+        Spacer(Modifier.height(menu_list_inset))
     }
 }
 

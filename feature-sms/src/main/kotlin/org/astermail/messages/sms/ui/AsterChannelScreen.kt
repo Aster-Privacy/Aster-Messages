@@ -97,7 +97,7 @@ import org.astermail.android.design.aster_reduce_motion
 import org.astermail.android.design.aster_side_insets
 import org.astermail.android.design.components.AsterIconButton
 import org.astermail.android.design.components.aster_menu_item
-import org.astermail.android.design.components.aster_menu
+import org.astermail.android.design.messages_menu
 import org.astermail.messages.sms.R
 import org.astermail.messages.sms.channel.AsterChannel
 import org.astermail.messages.sms.channel.ChannelPost
@@ -287,7 +287,7 @@ fun AsterChannelScreen(on_back: () -> Unit) {
                         content_description = stringResource(R.string.channel_more),
                         onClick = { menu_open = true },
                     )
-                    aster_menu(expanded = menu_open, on_dismiss = { menu_open = false }) {
+                    messages_menu(expanded = menu_open, on_dismiss = { menu_open = false }) {
                         aster_menu_item(
                             label = stringResource(if (muted) R.string.channel_unmute else R.string.channel_mute),
                             icon = if (muted) TablerIcons.Bell else TablerIcons.BellOff,

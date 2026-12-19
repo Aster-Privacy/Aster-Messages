@@ -178,7 +178,7 @@ import org.astermail.android.design.components.AsterIconButton
 import org.astermail.android.design.components.AsterTextField
 import org.astermail.android.design.components.AsterTopBar
 import org.astermail.android.design.components.aster_menu_item
-import org.astermail.android.design.components.aster_menu
+import org.astermail.android.design.messages_menu
 import org.astermail.android.design.feedback.AsterFeedback
 import org.astermail.android.design.local_aster_colors
 import org.astermail.messages.sms.R
@@ -1400,7 +1400,7 @@ private fun settings_backup(
                         enabled = !backup_busy,
                         on_click = { export_menu_open = true },
                     )
-                    aster_menu(
+                    messages_menu(
                         expanded = export_menu_open,
                         on_dismiss = { export_menu_open = false },
                         offset = DpOffset(settings_text_inset, 0.dp),
