@@ -46,19 +46,17 @@ val has_release_signing = release_store_file?.isFile == true &&
     release_key_alias != null &&
     release_key_password != null
 
-val app_version_code = providers.gradleProperty("aster_version_code").orNull?.toIntOrNull() ?: 1
-val app_version_name = providers.gradleProperty("aster_version_name").orNull?.takeIf { it.isNotBlank() } ?: "0.1.0"
-
 android {
     namespace = "org.astermail.messages"
     compileSdk = 37
+    ndkVersion = "27.2.12479018"
 
     defaultConfig {
         applicationId = "org.astermail.messages"
         minSdk = 29
         targetSdk = 36
-        versionCode = app_version_code
-        versionName = app_version_name
+        versionCode = 16
+        versionName = "1.0.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables { useSupportLibrary = true }
@@ -98,6 +96,11 @@ android {
             signingConfig = signingConfigs.getByName("debug")
             matchingFallbacks += listOf("release")
         }
+    }
+
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = false
     }
 
     compileOptions {

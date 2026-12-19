@@ -45,7 +45,8 @@ fun themed_base_context(new_base: Context): Context {
     if (mode == ThemeModeChoice.system) return new_base
     val config = Configuration(new_base.resources.configuration)
     val night = if (mode == ThemeModeChoice.dark) Configuration.UI_MODE_NIGHT_YES else Configuration.UI_MODE_NIGHT_NO
-    config.uiMode = ((config.uiMode and Configuration.UI_MODE_NIGHT_MASK.inv()) or night)
+    val cleared_mode = config.uiMode and Configuration.UI_MODE_NIGHT_MASK.inv()
+    config.uiMode = cleared_mode or night
     return new_base.createConfigurationContext(config)
 }
 

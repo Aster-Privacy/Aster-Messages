@@ -1,6 +1,9 @@
-<img width="200" alt="Aster" src="https://raw.githubusercontent.com/Aster-Privacy/.github/main/profile/aster_logo.png" />
-
-# Aster Messages
+<p align="left">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/aster_messages_logo_dark.png">
+    <img alt="Aster Messages" src="assets/aster_messages_logo_light.png" width="320">
+  </picture>
+</p>
 
 Aster Messages is a free, open source SMS and MMS app for Android. It has no ads, analytics, or tracking, and it never uploads your messages anywhere.
 
@@ -12,7 +15,7 @@ Aster Messages keeps your texts in your phone's own message store, the same plac
 
 The app goes online only for features you choose:
 
-- Signing in to an [Aster Mail](https://astermail.org) account or creating one, so your theme follows you between apps. Creating an account, and sometimes signing in, also loads a Cloudflare Turnstile check.
+- Signing in to an [Aster Mail](https://aster.me) account or creating one, so your theme follows you between apps. Creating an account, and sometimes signing in, also loads a Cloudflare Turnstile check.
 - Business logos and link previews, which are both off by default.
 - Chat wallpapers from `aster-wallpapers.pages.dev`. The app downloads thumbnails as you scroll and the full photo when you tap it.
 
