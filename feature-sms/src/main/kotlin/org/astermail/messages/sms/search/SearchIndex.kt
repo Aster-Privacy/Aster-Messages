@@ -255,6 +255,7 @@ class SearchIndex(private val repository: SmsRepository) {
         private val place_pattern = Regex(
             """(?i)(geo:-?\d|maps\.google\.|google\.[a-z.]{1,$max_place_suffix}/maps|maps\.app\.goo\.gl|goo\.gl/maps|maps\.apple\.com|openstreetmap\.org|osm\.org|waze\.com|bing\.com/maps|wego\.here\.com|plus\.codes|what3words\.com|w3w\.co|///[a-z]+\.[a-z]+\.[a-z]+)""",
         )
+        private val scheme_link_pattern = Regex("""(?i)\bhttps?://[a-z0-9-]+\.[a-z0-9]""")
         private val coordinate_pattern = Regex("""(?<![\d.])-?(?:[1-8]?\d|90)\.\d{3,},\s*-?(?:1[0-7]\d|[1-9]?\d|180)\.\d{3,}(?![\d.])""")
         private val street_pattern = Regex(
             """(?i)\b\d{1,5}[a-z]?\s+(?:[\p{L}'.-]+\s+){0,4}(?:st|street|ave|avenue|rd|road|blvd|boulevard|dr|drive|ln|lane|way|ct|court|pl|place|hwy|highway|pkwy|parkway|ter|terrace|cir|circle|sq|square|plaza|trail|trl)\b\.?""",
@@ -271,7 +272,9 @@ class SearchIndex(private val repository: SmsRepository) {
 
         fun contains_link(body: String): Boolean {
             val text = body.take(max_link_chars)
-            return text.isNotBlank() && text.contains('.') && guarded { Patterns.WEB_URL.matcher(text).find() }
+            if (text.isBlank() || !text.contains('.')) return false
+            if (scheme_link_pattern.containsMatchIn(text)) return true
+            return guarded { Patterns.WEB_URL.matcher(text).find() }
         }
 
         fun contains_place(full_body: String): Boolean {
