@@ -158,7 +158,7 @@ import org.astermail.android.design.components.AsterAlertDialog
 import org.astermail.android.design.components.AsterIconButton
 import org.astermail.android.design.components.DialogConfirmStyle
 import org.astermail.android.design.components.aster_menu_item
-import org.astermail.android.design.components.aster_menu
+import org.astermail.android.design.messages_menu
 import org.astermail.android.design.components.aster_jump_button
 import org.astermail.android.design.components.aster_jump_button_shadow_room
 import org.astermail.android.design.components.aster_jump_button_size
@@ -245,6 +245,9 @@ private val drag_edge = 72.dp
 private val drag_max_step = 22.dp
 
 private enum class inbox_filter { all, unread, unknown, archived }
+
+internal fun delete_needs_confirm(count: Int, confirm_delete: Boolean, from_swipe: Boolean, confirm_swipe: Boolean): Boolean =
+    if (from_swipe && count == 1) confirm_swipe else confirm_delete || count > 1
 
 private fun available_filter(index: Int, show_unknown: Boolean, show_archived: Boolean): inbox_filter =
     when (val picked = inbox_filter.entries.getOrElse(index) { inbox_filter.all }) {
@@ -585,9 +588,9 @@ fun ConversationListScreen(
         }
     }
 
-    fun request_delete(ids: Set<Long>) {
+    fun request_delete(ids: Set<Long>, from_swipe: Boolean = false) {
         if (ids.isEmpty()) return
-        if (settings.confirm_delete || ids.size > 1) {
+        if (delete_needs_confirm(ids.size, settings.confirm_delete, from_swipe, settings.confirm_swipe)) {
             pending_delete = ids
             show_delete = true
         } else {
@@ -716,7 +719,7 @@ fun ConversationListScreen(
         when (choice) {
             SwipeActionChoice.none -> reset_token++
             SwipeActionChoice.archive -> set_archived(setOf(id), !archived_view)
-            SwipeActionChoice.delete -> request_delete(setOf(id))
+            SwipeActionChoice.delete -> request_delete(setOf(id), from_swipe = true)
             SwipeActionChoice.read -> {
                 reset_token++
                 if (conversation.is_unread) mark_read(setOf(id)) else mark_unread(setOf(id))
@@ -837,7 +840,7 @@ fun ConversationListScreen(
                                         tint = colors.text_primary,
                                         icon_size = header_icon_size,
                                     )
-                                    aster_menu(
+                                    messages_menu(
                                         expanded = overflow_open && select_mode,
                                         on_dismiss = { overflow_open = false },
                                     ) {
@@ -1313,7 +1316,7 @@ private fun list_header(
                     tint = colors.text_primary,
                     icon_size = header_icon_size,
                 )
-                aster_menu(
+                messages_menu(
                     expanded = menu_open,
                     on_dismiss = { menu_open = false },
                 ) {

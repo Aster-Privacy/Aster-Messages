@@ -45,8 +45,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.astermail.android.design.AsterMaterial
 import org.astermail.android.design.AsterSpacing
-import org.astermail.android.design.R
-import androidx.compose.ui.res.stringResource
 
 @Composable
 fun AsterTopBar(
@@ -67,8 +65,8 @@ fun AsterTopBar(
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (on_back != null) {
                 AsterIconButton(
-                    icon = TablerIcons.ChevronLeft,
-                    content_description = stringResource(R.string.design_back),
+                    icon = TablerIcons.ArrowLeft,
+                    content_description = null,
                     onClick = on_back,
                     tint = colors.text_primary,
                     icon_size = 24,

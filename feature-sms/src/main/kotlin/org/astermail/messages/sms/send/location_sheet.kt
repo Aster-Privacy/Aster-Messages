@@ -114,7 +114,7 @@ fun LocationShareSheet(
                 if (reduce_motion) {
                     fadeIn(snap()) togetherWith fadeOut(snap())
                 } else {
-                    fadeIn(AsterSpring.effects_default()) togetherWith fadeOut(AsterSpring.effects_fast())
+                    fadeIn(AsterSpring.effects()) togetherWith fadeOut(AsterSpring.fast_effects())
                 }
             },
             label = "location_state",
@@ -200,7 +200,7 @@ private fun accuracy_circle(accuracy_m: Float?, reduce_motion: Boolean) {
     val target = LocationText.radius_fraction(accuracy_m)
     val fraction by animateFloatAsState(
         targetValue = target,
-        animationSpec = if (reduce_motion) snap() else AsterSpring.spatial_default(),
+        animationSpec = if (reduce_motion) snap() else AsterSpring.spatial(),
         label = "accuracy_radius",
     )
     Box(contentAlignment = Alignment.Center, modifier = Modifier.size(128.dp)) {

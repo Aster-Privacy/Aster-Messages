@@ -74,6 +74,7 @@ data class AppSettingsState(
     val send_on_enter: Boolean = false,
     val emoji_suggestions: Boolean = true,
     val confirm_delete: Boolean = true,
+    val confirm_swipe: Boolean = true,
     val keep_screen_on: Boolean = false,
 ) {
     val bubble_text_scale: Float get() = bubble_text_size.scale
@@ -105,6 +106,7 @@ data class AppSettingsState(
             send_on_enter = false,
             emoji_suggestions = true,
             confirm_delete = true,
+            confirm_swipe = true,
             keep_screen_on = false,
         )
     }
@@ -181,6 +183,7 @@ class AppSettings(private val context: Context) {
         val send_on_enter = booleanPreferencesKey("send_on_enter")
         val emoji_suggestions = booleanPreferencesKey("emoji_suggestions")
         val confirm_delete = booleanPreferencesKey("confirm_delete")
+        val confirm_swipe = booleanPreferencesKey("confirm_swipe")
         val keep_screen_on = booleanPreferencesKey("keep_screen_on")
     }
 
@@ -217,6 +220,7 @@ class AppSettings(private val context: Context) {
             send_on_enter = prefs[Keys.send_on_enter] ?: d.send_on_enter,
             emoji_suggestions = prefs[Keys.emoji_suggestions] ?: d.emoji_suggestions,
             confirm_delete = prefs[Keys.confirm_delete] ?: d.confirm_delete,
+            confirm_swipe = prefs[Keys.confirm_swipe] ?: d.confirm_swipe,
             keep_screen_on = prefs[Keys.keep_screen_on] ?: d.keep_screen_on,
         )
     }
@@ -298,6 +302,8 @@ class AppSettings(private val context: Context) {
     suspend fun set_emoji_suggestions(value: Boolean) = context.settings_store.edit { it[Keys.emoji_suggestions] = value }
 
     suspend fun set_confirm_delete(value: Boolean) = context.settings_store.edit { it[Keys.confirm_delete] = value }
+
+    suspend fun set_confirm_swipe(value: Boolean) = context.settings_store.edit { it[Keys.confirm_swipe] = value }
 
     suspend fun set_keep_screen_on(value: Boolean) = context.settings_store.edit { it[Keys.keep_screen_on] = value }
 }

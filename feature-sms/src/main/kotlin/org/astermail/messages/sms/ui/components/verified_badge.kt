@@ -76,7 +76,7 @@ val verified_badge_icon: ImageVector by lazy {
 val verified_badge_color: Color = AsterColors.accent_blue
 val verified_badge_gap = 4.dp
 val aster_brand_blue = Color(0xFF1B5CFC)
-private const val mark_fraction = 0.6f
+private const val mark_fraction = 0.72f
 private val avatar_ring_width = 0.5.dp
 
 @Composable

@@ -391,12 +391,12 @@ fun ConversationDetailsScreen(
     val scrolled by remember { derivedStateOf { scroll.value > 0 } }
     val title_alpha by animateFloatAsState(
         targetValue = if (collapsed) 1f else 0f,
-        animationSpec = if (reduce_motion) snap() else AsterSpring.effects_default(),
+        animationSpec = if (reduce_motion) snap() else AsterSpring.effects(),
         label = "details_title",
     )
     val divider_alpha by animateFloatAsState(
         targetValue = if (scrolled) 1f else 0f,
-        animationSpec = if (reduce_motion) snap() else AsterSpring.effects_default(),
+        animationSpec = if (reduce_motion) snap() else AsterSpring.effects(),
         label = "details_divider",
     )
 
@@ -712,7 +712,7 @@ private fun details_action(
     val scale by remember_press_scale(interaction, details_action_pressed_scale)
     val press_fill by animateFloatAsState(
         targetValue = if (pressed) 1f else 0f,
-        animationSpec = if (reduce_motion) snap() else AsterSpring.effects_fast(),
+        animationSpec = if (reduce_motion) snap() else AsterSpring.fast_effects(),
         label = "details_action_press",
     )
     Column(
@@ -730,7 +730,7 @@ private fun details_action(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        Icon(imageVector = icon, contentDescription = null, tint = colors.accent_blue, modifier = Modifier.size(details_action_icon))
+        Icon(imageVector = icon, contentDescription = null, tint = colors.text_primary, modifier = Modifier.size(details_action_icon))
         Spacer(Modifier.height(6.dp))
         Text(
             text = label,
@@ -820,7 +820,7 @@ private fun details_member_row(member: details_member, run: (Intent, Boolean) ->
                 icon = TablerIcons.Phone,
                 content_description = resources.getString(R.string.contact_call_name, member.title),
                 onClick = { run(dial_intent(member.address), false) },
-                tint = colors.accent_blue,
+                tint = colors.text_secondary,
             )
         }
     }

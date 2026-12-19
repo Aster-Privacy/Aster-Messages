@@ -314,7 +314,7 @@ fun thread_media_attachment(
     val known_at_start = remember(attachment.uri) { cached_media_probe(attachment.uri) != null }
     val aspect by animateFloatAsState(
         targetValue = target_aspect,
-        animationSpec = if (reduce_motion || known_at_start) snap() else AsterSpring.spatial_default(),
+        animationSpec = if (reduce_motion || known_at_start) snap() else AsterSpring.spatial(),
         label = "media_aspect",
     )
     val width_px = with(LocalDensity.current) { media_max_width.roundToPx() }
@@ -401,7 +401,7 @@ fun thread_media_grid(
     val reduce_motion = aster_reduce_motion()
     val select_scale = animateFloatAsState(
         targetValue = if (selected) media_selected_scale else 1f,
-        animationSpec = if (reduce_motion) snap() else AsterSpring.spatial_fast(),
+        animationSpec = if (reduce_motion) snap() else AsterSpring.fast_spatial(),
         label = "media_select_scale",
     )
     val ring_modifier = Modifier

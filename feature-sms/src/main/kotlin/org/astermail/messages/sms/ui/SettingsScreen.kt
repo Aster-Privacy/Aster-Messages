@@ -178,7 +178,7 @@ import org.astermail.android.design.components.AsterIconButton
 import org.astermail.android.design.components.AsterTextField
 import org.astermail.android.design.components.AsterTopBar
 import org.astermail.android.design.components.aster_menu_item
-import org.astermail.android.design.components.aster_menu
+import org.astermail.android.design.messages_menu
 import org.astermail.android.design.feedback.AsterFeedback
 import org.astermail.android.design.local_aster_colors
 import org.astermail.messages.sms.R
@@ -285,6 +285,7 @@ private val settings_index: List<settings_index_item> = listOf(
     settings_index_item(R.string.integ_conversation_sounds, settings_page.chats, TablerIcons.Volume),
     settings_index_item(R.string.channel_settings_show, settings_page.chats, TablerIcons.InfoCircle),
     settings_index_item(R.string.settings_section_swipe, settings_page.chats, TablerIcons.ArrowNarrowRight),
+    settings_index_item(R.string.settings_confirm_swipe, settings_page.chats, TablerIcons.AlertTriangle),
     settings_index_item(R.string.settings_auto_download_wifi, settings_page.chats, TablerIcons.Wifi),
     settings_index_item(R.string.settings_auto_download_mobile, settings_page.chats, TablerIcons.AntennaBars5),
     settings_index_item(R.string.settings_section_notifications, settings_page.notifications, TablerIcons.Bell),
@@ -1109,6 +1110,15 @@ private fun settings_chats(graph: SmsGraph, settings: AppSettingsState, is_defau
                     icon = TablerIcons.ArrowNarrowLeft,
                 )
             },
+            {
+                settings_toggle_row(
+                    title = stringResource(R.string.settings_confirm_swipe),
+                    subtitle = stringResource(R.string.settings_confirm_swipe_body),
+                    icon = TablerIcons.AlertTriangle,
+                    checked = settings.confirm_swipe,
+                    on_checked_change = { scope.launch { graph.settings.set_confirm_swipe(it) } },
+                )
+            },
         ),
     )
     settings_section_label(stringResource(R.string.settings_section_media))
@@ -1390,7 +1400,7 @@ private fun settings_backup(
                         enabled = !backup_busy,
                         on_click = { export_menu_open = true },
                     )
-                    aster_menu(
+                    messages_menu(
                         expanded = export_menu_open,
                         on_dismiss = { export_menu_open = false },
                         offset = DpOffset(settings_text_inset, 0.dp),

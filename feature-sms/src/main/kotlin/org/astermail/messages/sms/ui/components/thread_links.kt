@@ -21,6 +21,7 @@
 
 package org.astermail.messages.sms.ui.components
 
+import android.os.Build
 import android.content.ActivityNotFoundException
 import org.astermail.android.design.components.app_toast
 import android.content.Context
@@ -504,8 +505,10 @@ fun copy_sensitive(context: Context, text: String) {
 
 fun copy_thread_link(context: Context, link: thread_link) {
     copy_sensitive(context, link.value)
-    app_toast.show(context, R.string.thread_message_copied)
+    if (copy_needs_notice(Build.VERSION.SDK_INT)) app_toast.show(context, R.string.thread_message_copied)
 }
+
+internal fun copy_needs_notice(sdk_int: Int): Boolean = sdk_int < Build.VERSION_CODES.TIRAMISU
 
 internal fun normalize_url(raw: String): String? {
     val trimmed = raw.trim()

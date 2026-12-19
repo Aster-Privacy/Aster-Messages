@@ -187,7 +187,7 @@ import org.astermail.android.design.components.AsterIconButton
 import org.astermail.android.design.components.AsterSheetRow
 import org.astermail.android.design.components.DialogConfirmStyle
 import org.astermail.android.design.components.aster_menu_item
-import org.astermail.android.design.components.aster_menu
+import org.astermail.android.design.messages_menu
 import org.astermail.android.design.local_aster_colors
 import org.astermail.messages.sms.R
 import org.astermail.messages.sms.contacts.format_address
@@ -303,6 +303,9 @@ import org.astermail.messages.sms.ui.components.message_status
 import org.astermail.messages.sms.ui.components.open_thread_link
 import org.astermail.messages.sms.ui.components.preview_request
 import org.astermail.messages.sms.ui.components.prewarm_thread_media
+import org.astermail.android.design.components.shimmer
+import org.astermail.android.design.components.shimmer_state
+import org.astermail.android.design.components.skeleton_reveal
 import org.astermail.messages.sms.ui.components.remember_theme_accent
 import org.astermail.messages.sms.ui.components.remember_thread_date_labels
 import org.astermail.messages.sms.ui.components.remember_thread_links
@@ -341,6 +344,7 @@ import org.astermail.android.design.feedback.AsterOpenThread
 import org.astermail.android.design.feedback.AsterScrollFeedbackGuard
 import org.astermail.messages.sms.send.SmsSender
 import org.astermail.messages.sms.send.send_pipeline
+import org.astermail.messages.sms.ui.components.copy_needs_notice
 import org.astermail.messages.sms.ui.components.copy_sensitive
 import org.astermail.messages.sms.send.DeliveryReports
 import org.astermail.messages.sms.model.DeliveryState
@@ -727,7 +731,7 @@ fun ThreadScreen(
 
     fun copy_code(code: String) {
         copy_sensitive(context, code)
-        app_toast.show(context, resources.getString(R.string.thread_code_copied))
+        if (copy_needs_notice(Build.VERSION.SDK_INT)) app_toast.show(context, resources.getString(R.string.thread_code_copied))
     }
 
     fun current_quote(): String? = reply_target?.let { target ->
@@ -1178,7 +1182,7 @@ fun ThreadScreen(
                             icon_size = 24,
                             onClick = {
                                 copy_sensitive(context, copy_text)
-                                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+                                if (copy_needs_notice(Build.VERSION.SDK_INT)) {
                                     app_toast.show(context, resources.getString(R.string.thread_select_copied))
                                 }
                                 finish_selection()
@@ -1216,7 +1220,7 @@ fun ThreadScreen(
                                 icon_size = 24,
                                 onClick = { show_select_menu = true },
                             )
-                            aster_menu(
+                            messages_menu(
                                 expanded = show_select_menu,
                                 on_dismiss = { show_select_menu = false },
                                 min_width = thread_menu_min_width,
@@ -1496,7 +1500,7 @@ fun ThreadScreen(
                                     content_description = resources.getString(R.string.thread_more),
                                     onClick = { show_menu = true },
                                 )
-                                aster_menu(
+                                messages_menu(
                                     expanded = show_menu,
                                     on_dismiss = { show_menu = false },
                                     min_width = thread_menu_min_width,
@@ -1968,7 +1972,6 @@ fun ThreadScreen(
                 }
                 if (!messages_loaded && messages.isEmpty()) {
                     thread_loading_skeleton(
-                        tint = if (painted) tones.on_scrim_muted else colors.text_tertiary,
                         description = resources.getString(R.string.thread_loading_messages),
                         modifier = Modifier.fillMaxSize(),
                     )
@@ -1999,8 +2002,6 @@ fun ThreadScreen(
                         unseen_count = 0
                         glide_to(0)
                     },
-                    container_color = if (painted) tones.pill else Color.Unspecified,
-                    content_color = if (painted) tones.on_pill else Color.Unspecified,
                     modifier = Modifier
                         .align(Alignment.BottomEnd)
                         .padding(
@@ -2660,7 +2661,7 @@ private const val rename_max_length = 100
 
 private fun copy_plain(context: Context, text: String, notice: String) {
     copy_sensitive(context, text)
-    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) app_toast.show(context, notice)
+    if (copy_needs_notice(Build.VERSION.SDK_INT)) app_toast.show(context, notice)
 }
 private const val focus_highlight_ms = 1_500L
 
@@ -2706,20 +2707,15 @@ private fun thread_ime_slot(
         }
     }
 }
-private const val skeleton_delay_ms = 150L
 private const val printable_min = 0x20
 private const val delete_code = 0x7f
 
 @Composable
-private fun thread_loading_skeleton(tint: Color, description: String, modifier: Modifier = Modifier) {
-    val visible by produceState(initialValue = false) {
-        delay(skeleton_delay_ms)
-        value = true
-    }
-    if (!visible) return
-    val bubble_color = tint.copy(alpha = 0.14f)
+private fun thread_loading_skeleton(description: String, modifier: Modifier = Modifier) {
+    val state = shimmer_state()
     Column(
         modifier = modifier
+            .skeleton_reveal()
             .padding(horizontal = AsterSpacing.lg, vertical = AsterSpacing.md)
             .clearAndSetSemantics { contentDescription = description },
         verticalArrangement = Arrangement.spacedBy(AsterSpacing.sm, Alignment.Bottom),
@@ -2731,8 +2727,7 @@ private fun thread_loading_skeleton(tint: Color, description: String, modifier: 
                     .fillMaxWidth(fraction)
                     .height(36.dp)
                     .align(if (outgoing) Alignment.End else Alignment.Start)
-                    .clip(RoundedCornerShape(18.dp))
-                    .background(bubble_color),
+                    .shimmer(state, RoundedCornerShape(18.dp)),
             )
         }
     }
@@ -2964,7 +2959,7 @@ private fun info_banner(icon: androidx.compose.ui.graphics.vector.ImageVector, t
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(AsterSpacing.md),
     ) {
-        Icon(imageVector = icon, contentDescription = null, tint = colors.accent_blue, modifier = Modifier.size(22.dp))
+        Icon(imageVector = icon, contentDescription = null, tint = colors.text_secondary, modifier = Modifier.size(22.dp))
         Column {
             if (title != null) {
                 Text(text = title, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = colors.text_primary)

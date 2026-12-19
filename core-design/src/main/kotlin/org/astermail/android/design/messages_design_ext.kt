@@ -22,10 +22,11 @@
 package org.astermail.android.design
 
 import android.os.SystemClock
-import androidx.compose.animation.core.SpringSpec
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -37,19 +38,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.ColorUtils
-
-object AsterSpring {
-    private const val spatial_damping = 0.9f
-    private const val effects_damping = 1f
-    fun <T> spatial_fast(): SpringSpec<T> = spring(dampingRatio = spatial_damping, stiffness = 1400f)
-    fun <T> spatial_default(): SpringSpec<T> = spring(dampingRatio = spatial_damping, stiffness = 700f)
-    fun <T> spatial_slow(): SpringSpec<T> = spring(dampingRatio = spatial_damping, stiffness = 300f)
-    fun <T> effects_fast(): SpringSpec<T> = spring(dampingRatio = effects_damping, stiffness = 3800f)
-    fun <T> effects_default(): SpringSpec<T> = spring(dampingRatio = effects_damping, stiffness = 1600f)
-    fun <T> effects_slow(): SpringSpec<T> = spring(dampingRatio = effects_damping, stiffness = 800f)
-}
+import org.astermail.android.design.components.aster_menu
+import org.astermail.android.design.components.aster_menu_border_color
 
 private fun with_lightness(base: Color, lightness: Float, saturation: Float): Color {
     val hsl = FloatArray(3)
@@ -169,14 +162,42 @@ fun remember_back_guard(on_back: () -> Unit): () -> Unit {
     }
 }
 
+private val messages_menu_inset = 4.dp
+
 @Composable
 fun aster_menu_divider() {
     val colors = AsterMaterial.colors
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 14.dp, vertical = 6.dp)
-            .height(Dp.Hairline)
-            .background(colors.border_secondary.copy(alpha = 0.16f)),
+            .padding(vertical = messages_menu_inset)
+            .height(0.5.dp)
+            .background(colors.border_secondary),
     )
+}
+
+@Composable
+fun messages_menu(
+    expanded: Boolean,
+    on_dismiss: () -> Unit,
+    modifier: Modifier = Modifier,
+    offset: DpOffset = DpOffset(0.dp, 6.dp),
+    min_width: Dp = 200.dp,
+    max_width: Dp = 320.dp,
+    max_height: Dp = 520.dp,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    aster_menu(
+        expanded = expanded,
+        on_dismiss = on_dismiss,
+        modifier = modifier.border(0.5.dp, aster_menu_border_color(), AsterShapes.island),
+        offset = offset,
+        min_width = min_width,
+        max_width = max_width,
+        max_height = max_height,
+    ) {
+        Spacer(Modifier.height(messages_menu_inset))
+        content()
+        Spacer(Modifier.height(messages_menu_inset))
+    }
 }

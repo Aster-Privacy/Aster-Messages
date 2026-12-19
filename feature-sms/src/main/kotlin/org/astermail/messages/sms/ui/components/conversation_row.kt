@@ -57,6 +57,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -74,12 +75,12 @@ import compose.icons.tablericons.Check
 import compose.icons.tablericons.Clock
 import java.text.NumberFormat
 import org.astermail.android.design.AsterDuration
-import org.astermail.android.design.AsterMaterial
 import org.astermail.android.design.AsterEasing
+import org.astermail.android.design.AsterMaterial
+import org.astermail.android.design.AsterSpacing
 import org.astermail.android.design.aster_reduce_motion
+import org.astermail.android.design.ensure_contrast
 import org.astermail.messages.sms.R
-import org.astermail.android.design.unread_accent
-import org.astermail.android.design.on_unread_accent
 
 enum class row_status { none, draft, sending, sent, delivered, failed }
 
@@ -88,12 +89,10 @@ private val status_glyph_size = 15.dp
 private val status_glyph_gap = 5.dp
 private val check_glyph_size = 32.dp
 private val check_mark_size = 20.dp
-private val mute_time_gap = 4.dp
-private val snippet_trailing_gap = 8.dp
-private val badge_text_padding = 6.dp
+private val unread_dot_gap = 6.dp
 private val snippet_line_height = 20.dp
 private const val snippet_max_lines = 1
-private val pin_glyph_size = 16.dp
+private const val row_label_min_contrast = 4.5
 const val avatar_initial_ratio = 20f / 52f
 private const val badge_cap = 99
 private const val avatar_shrink = 0.4f
@@ -128,6 +127,7 @@ fun conversation_row(
     unread_count: Int = if (unread) 1 else 0,
     snippet_prefix: String? = null,
     snippet_prefix_alert: Boolean = true,
+    snippet_label: String? = null,
 ) {
     val colors = AsterMaterial.colors
     val resources = LocalResources.current
@@ -163,13 +163,10 @@ fun conversation_row(
         },
     )
     val bg = animateColorAsState(bg_target, bg_spec, label = "conversation_row_bg")
-    val time_color = if (unread) colors.text_secondary else colors.text_tertiary
-    val dot_color = colors.unread_accent
-    val snippet_color = when {
-        status == row_status.failed -> colors.danger
-        unread -> colors.text_secondary
-        else -> colors.text_tertiary
-    }
+    val title_color = inbox_title_color(colors, unread)
+    val time_color = inbox_time_color(colors, unread)
+    val snippet_color = if (status == row_status.failed) colors.danger else inbox_snippet_color(colors, unread)
+    val pinned_label = stringResource(R.string.inbox_pinned_state)
     val check_progress = animateFloatAsState(
         targetValue = if (selected) 1f else 0f,
         animationSpec = if (reduce_motion) tween(AsterDuration.instant) else tween(150, easing = AsterEasing.emphasized_enter),
@@ -256,21 +253,31 @@ fun conversation_row(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     text = title,
-                    color = colors.text_primary,
+                    color = title_color,
                     fontSize = 16.sp,
                     lineHeight = 22.sp,
-                    fontWeight = if (unread) FontWeight.Bold else FontWeight.SemiBold,
+                    fontWeight = if (unread) FontWeight.Bold else FontWeight.Normal,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f),
                 )
+                if (pinned) {
+                    Icon(
+                        imageVector = pin_icon_filled,
+                        contentDescription = pinned_label,
+                        tint = colors.accent_blue,
+                        modifier = Modifier
+                            .padding(start = AsterSpacing.sm)
+                            .size(trailing_glyph_size),
+                    )
+                }
                 if (muted) {
                     Icon(
                         imageVector = TablerIcons.BellOff,
                         contentDescription = null,
                         tint = colors.text_muted,
                         modifier = Modifier
-                            .padding(start = snippet_trailing_gap, end = mute_time_gap)
+                            .padding(start = AsterSpacing.sm)
                             .size(trailing_glyph_size),
                     )
                 }
@@ -281,8 +288,16 @@ fun conversation_row(
                     lineHeight = 18.sp,
                     fontWeight = if (unread) FontWeight.SemiBold else FontWeight.Normal,
                     maxLines = 1,
-                    modifier = Modifier.padding(start = if (muted) 0.dp else snippet_trailing_gap),
+                    modifier = Modifier.padding(start = AsterSpacing.sm),
                 )
+                if (unread) {
+                    Spacer(Modifier.width(unread_dot_gap))
+                    Box(
+                        modifier = Modifier
+                            .size(inbox_unread_dot)
+                            .background(colors.accent_blue, CircleShape),
+                    )
+                }
             }
             Spacer(Modifier.height(inbox_line_gap))
             Row(verticalAlignment = Alignment.Top) {
@@ -315,67 +330,30 @@ fun conversation_row(
                     color = snippet_color,
                     fontSize = 14.sp,
                     lineHeight = 20.sp,
-                    fontWeight = if (unread) FontWeight.Medium else FontWeight.Normal,
+                    fontWeight = FontWeight.Normal,
                     maxLines = snippet_max_lines,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f),
                 )
-                if (unread_count > 0) {
-                    Box(
-                        modifier = Modifier
-                            .padding(start = snippet_trailing_gap)
-                            .height(snippet_line_height),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .defaultMinSize(minWidth = inbox_badge_min, minHeight = inbox_badge_min)
-                                .background(colors.unread_accent, CircleShape)
-                                .padding(horizontal = badge_text_padding),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Text(
-                                text = unread_badge_label(unread_count),
-                                color = colors.on_unread_accent,
-                                fontSize = 12.sp,
-                                lineHeight = 16.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                maxLines = 1,
-                            )
-                        }
-                    }
-                } else if (unread) {
-                    Box(
-                        modifier = Modifier
-                            .padding(start = snippet_trailing_gap)
-                            .height(snippet_line_height),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(inbox_unread_dot)
-                                .background(dot_color, CircleShape),
-                        )
-                    }
-                } else if (pinned) {
-                    Box(
-                        modifier = Modifier
-                            .padding(start = snippet_trailing_gap)
-                            .height(snippet_line_height),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Icon(
-                            imageVector = pin_icon_filled,
-                            contentDescription = null,
-                            tint = colors.text_tertiary,
-                            modifier = Modifier.size(pin_glyph_size),
-                        )
-                    }
-                }
+            }
+            if (!snippet_label.isNullOrEmpty()) {
+                Spacer(Modifier.height(inbox_line_gap))
+                Text(
+                    text = snippet_label,
+                    color = row_label_color(colors.danger, card_color),
+                    fontSize = 13.sp,
+                    lineHeight = 18.sp,
+                    fontWeight = FontWeight.Medium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
         }
     }
 }
+
+internal fun row_label_color(tone: Color, surface: Color): Color =
+    ensure_contrast(tone, listOf(surface), row_label_min_contrast)
 
 private fun status_glyph(status: row_status): ImageVector? = when (status) {
     row_status.none, row_status.draft, row_status.sent, row_status.delivered -> null

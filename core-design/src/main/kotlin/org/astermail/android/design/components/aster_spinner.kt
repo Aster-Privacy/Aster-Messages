@@ -21,103 +21,85 @@
 
 package org.astermail.android.design.components
 
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.layout.size
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.ProgressIndicatorDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.rotate
-import androidx.compose.ui.semantics.ProgressBarRangeInfo
-import androidx.compose.ui.semantics.progressBarRangeInfo
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import org.astermail.android.design.AsterEasing
-import org.astermail.android.design.AsterMaterial
 import org.astermail.android.design.aster_reduce_motion
 
-enum class aster_spinner_size(val diameter: Dp, val stroke: Dp) {
-    small(16.dp, 2.dp),
-    medium(20.dp, 2.25.dp),
-    large(32.dp, 3.dp),
+private const val static_spinner_progress = 0.75f
+private const val static_linear_progress = 0.4f
+private val spinner_default_diameter = 40.dp
+
+internal fun Modifier.square_spinner_bounds(): Modifier = layout { measurable, constraints ->
+    val preferred = spinner_default_diameter.roundToPx()
+    val width = if (constraints.hasBoundedWidth) preferred.coerceIn(constraints.minWidth, constraints.maxWidth) else preferred.coerceAtLeast(constraints.minWidth)
+    val height = if (constraints.hasBoundedHeight) preferred.coerceIn(constraints.minHeight, constraints.maxHeight) else preferred.coerceAtLeast(constraints.minHeight)
+    val side = minOf(width, height)
+    val placeable = measurable.measure(Constraints.fixed(side, side))
+    layout(width, height) {
+        placeable.place((width - side) / 2, (height - side) / 2)
+    }
 }
 
-private const val spinner_rotation_ms = 950
-private const val spinner_reduced_rotation_ms = 2200
-private const val spinner_tail_gap = 14f
-private const val spinner_arc_sweep = 272f
-private const val spinner_tail_fraction = spinner_tail_gap / 360f
-private const val spinner_head_fraction = (spinner_tail_gap + spinner_arc_sweep) / 360f
-private const val spinner_track_alpha = 0.12f
+@Composable
+fun aster_spinner(
+    modifier: Modifier = Modifier,
+    color: Color = ProgressIndicatorDefaults.circularColor,
+    stroke_width: Dp = ProgressIndicatorDefaults.CircularStrokeWidth,
+    track_color: Color = ProgressIndicatorDefaults.circularIndeterminateTrackColor,
+    stroke_cap: StrokeCap = ProgressIndicatorDefaults.CircularIndeterminateStrokeCap,
+) {
+    if (aster_reduce_motion()) {
+        CircularProgressIndicator(
+            progress = { static_spinner_progress },
+            modifier = modifier.square_spinner_bounds(),
+            color = color,
+            strokeWidth = stroke_width,
+            trackColor = track_color,
+            strokeCap = stroke_cap,
+            gapSize = 0.dp,
+        )
+    } else {
+        CircularProgressIndicator(
+            modifier = modifier.square_spinner_bounds(),
+            color = color,
+            strokeWidth = stroke_width,
+            trackColor = track_color,
+            strokeCap = stroke_cap,
+        )
+    }
+}
 
 @Composable
-fun AsterSpinner(
+fun aster_linear_progress(
     modifier: Modifier = Modifier,
-    size: aster_spinner_size = aster_spinner_size.medium,
-    color: Color = Color.Unspecified,
-    show_track: Boolean = true,
+    color: Color = ProgressIndicatorDefaults.linearColor,
+    track_color: Color = ProgressIndicatorDefaults.linearTrackColor,
+    stroke_cap: StrokeCap = ProgressIndicatorDefaults.LinearStrokeCap,
 ) {
-    val reduce_motion = aster_reduce_motion()
-    val resolved = if (color == Color.Unspecified) AsterMaterial.colors.accent_blue else color
-    val transition = rememberInfiniteTransition(label = "aster_spinner")
-    val rotation by transition.animateFloat(
-        initialValue = 0f,
-        targetValue = 360f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(
-                durationMillis = if (reduce_motion) spinner_reduced_rotation_ms else spinner_rotation_ms,
-                easing = if (reduce_motion) LinearEasing else AsterEasing.standard_in_out,
-            ),
-        ),
-        label = "aster_spinner_rotation",
-    )
-    val brush = Brush.sweepGradient(
-        0f to resolved.copy(alpha = 0f),
-        spinner_tail_fraction to resolved.copy(alpha = 0f),
-        spinner_head_fraction to resolved,
-        1f to resolved,
-    )
-    Canvas(
-        modifier = modifier
-            .size(size.diameter)
-            .semantics { progressBarRangeInfo = ProgressBarRangeInfo.Indeterminate },
-    ) {
-        val stroke_px = size.stroke.toPx()
-        val inset = stroke_px / 2f
-        val arc_size = Size(this.size.width - stroke_px, this.size.height - stroke_px)
-        val top_left = Offset(inset, inset)
-        if (show_track) {
-            drawArc(
-                color = resolved.copy(alpha = resolved.alpha * spinner_track_alpha),
-                startAngle = 0f,
-                sweepAngle = 360f,
-                useCenter = false,
-                topLeft = top_left,
-                size = arc_size,
-                style = Stroke(width = stroke_px),
-            )
-        }
-        rotate(rotation) {
-            drawArc(
-                brush = brush,
-                startAngle = spinner_tail_gap,
-                sweepAngle = spinner_arc_sweep,
-                useCenter = false,
-                topLeft = top_left,
-                size = arc_size,
-                style = Stroke(width = stroke_px, cap = StrokeCap.Round),
-            )
-        }
+    if (aster_reduce_motion()) {
+        LinearProgressIndicator(
+            progress = { static_linear_progress },
+            modifier = modifier,
+            color = color,
+            trackColor = track_color,
+            strokeCap = stroke_cap,
+            drawStopIndicator = {},
+        )
+    } else {
+        LinearProgressIndicator(
+            modifier = modifier,
+            color = color,
+            trackColor = track_color,
+            strokeCap = stroke_cap,
+        )
     }
 }

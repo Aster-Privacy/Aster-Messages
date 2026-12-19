@@ -188,7 +188,7 @@ class zoom_state {
             offset = target_offset
             return
         }
-        animate(0f, 1f, animationSpec = AsterSpring.spatial_default()) { fraction, _ ->
+        animate(0f, 1f, animationSpec = AsterSpring.spatial()) { fraction, _ ->
             scale = from_scale + (target_scale - from_scale) * fraction
             offset = from_offset + (target_offset - from_offset) * fraction
         }

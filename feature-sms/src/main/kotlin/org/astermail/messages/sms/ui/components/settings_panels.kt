@@ -99,12 +99,14 @@ import org.astermail.android.design.AsterColors
 import org.astermail.android.design.AsterMaterial
 import org.astermail.android.design.AsterRadius
 import org.astermail.android.design.AsterSemanticColors
+import org.astermail.android.design.AsterShapes
 import org.astermail.android.design.AsterSpacing
 import org.astermail.android.design.SquircleShape
+import org.astermail.android.design.field_surface_color
 import org.astermail.android.design.aster_reduce_motion
 import org.astermail.android.design.components.AsterSwitch
 import org.astermail.android.design.components.aster_menu_item
-import org.astermail.android.design.components.aster_menu
+import org.astermail.android.design.messages_menu
 import org.astermail.android.design.components.remember_press_scale
 import org.astermail.android.design.feedback.AsterFeedback
 import org.astermail.android.design.island_surface_color
@@ -130,7 +132,6 @@ private val settings_segment_height = 36.dp
 private val settings_segment_padding = 3.dp
 private val settings_chevron_size = 18.dp
 private val settings_trailing_max_width = 148.dp
-private val settings_select_pill_shape = SquircleShape(12.dp)
 private const val settings_segment_press_scale = 0.96f
 private const val settings_chevron_down = 90f
 private const val settings_chevron_up = 270f
@@ -583,35 +584,31 @@ fun <T> settings_select_pill(
     Box(modifier = modifier) {
         Row(
             modifier = Modifier
-                .clip(settings_select_pill_shape)
-                .background(colors.input_bg)
-                .border(1.dp, colors.input_border, settings_select_pill_shape)
-                .padding(
-                    start = AsterSpacing.md,
-                    end = AsterSpacing.sm,
-                    top = AsterSpacing.sm,
-                    bottom = AsterSpacing.sm,
-                ),
+                .heightIn(min = 36.dp)
+                .clip(AsterShapes.control)
+                .background(field_surface_color(colors), AsterShapes.control)
+                .padding(horizontal = 12.dp, vertical = AsterSpacing.sm),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
                 text = value,
                 color = if (enabled) colors.text_primary else colors.text_muted,
-                fontSize = 13.sp,
-                fontWeight = FontWeight.Medium,
+                fontSize = 14.sp,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.widthIn(max = settings_trailing_max_width),
             )
-            Spacer(Modifier.width(AsterSpacing.xs))
-            Icon(
-                imageVector = TablerIcons.ChevronDown,
-                contentDescription = null,
-                tint = colors.text_muted,
-                modifier = Modifier.size(16.dp),
-            )
+            if (enabled) {
+                Spacer(Modifier.width(AsterSpacing.xs))
+                Icon(
+                    imageVector = TablerIcons.ChevronDown,
+                    contentDescription = null,
+                    tint = colors.text_muted,
+                    modifier = Modifier.size(16.dp),
+                )
+            }
         }
-        aster_menu(
+        messages_menu(
             expanded = expanded,
             on_dismiss = on_dismiss,
         ) {

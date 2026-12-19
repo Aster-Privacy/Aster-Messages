@@ -608,7 +608,7 @@ private fun spam_row(
             conversation_row(
                 title = conversation.title,
                 snippet = conversation.snippet,
-                snippet_prefix = label,
+                snippet_label = label,
                 time_label = time_label,
                 avatar_key = conversation.recipients.firstOrNull().orEmpty(),
                 photo_uri = conversation.photo_uri,

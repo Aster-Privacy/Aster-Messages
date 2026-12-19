@@ -42,22 +42,37 @@ object PhoneMatch {
     private const val min_partial_digits = 3
     private const val national_length = 10
     private const val local_length = 7
-    private val phone_chars = "0123456789+-(). /".toSet()
+    private val phone_chars = "+-(). /\u00a0\u2007\u202f\u2010\u2011\u2012\u2013\u2014\u2212\uff0b\uff0d".toSet()
+
+    private fun ascii_digit(c: Char): Char? {
+        if (c in '0'..'9') return c
+        if (!c.isDigit()) return null
+        val value = Character.digit(c, 10)
+        return if (value in 0..9) '0' + value else null
+    }
+
+    private fun only_digits(text: String): String {
+        val sb = StringBuilder(text.length)
+        text.forEach { c -> ascii_digit(c)?.let(sb::append) }
+        return sb.toString()
+    }
 
     fun query_digits(query: String): String? {
         val text = query.trim()
-        if (text.isEmpty() || text.any { it !in phone_chars }) return null
-        val digits = text.filter { it.isDigit() }
-        return digits.ifEmpty { null }
+        if (text.isEmpty() || text.any { ascii_digit(it) == null && it !in phone_chars && !it.isWhitespace() }) return null
+        return only_digits(text).ifEmpty { null }
     }
 
     fun digits(address: String): String {
         if (address.any { it.isLetter() }) return ""
-        return address.filter { it.isDigit() }
+        return only_digits(address)
     }
 
-    private fun national_part(digits: String): String =
-        if (digits.length == 11 && digits.startsWith("1")) digits.substring(1) else digits
+    private fun national_part(digits: String): String = when {
+        digits.length == 11 && digits.startsWith("1") -> digits.substring(1)
+        digits.length > 1 && digits.startsWith("0") -> digits.trimStart('0').ifEmpty { digits }
+        else -> digits
+    }
 
     fun score(address: String, query_digits: String): Int {
         val a = digits(address)
@@ -67,8 +82,9 @@ object PhoneMatch {
         if (q.length >= national_length && a.length >= national_length && a.takeLast(national_length) == q.takeLast(national_length)) return national
         if (q.length >= local_length && a.length >= local_length && minOf(a.length, q.length) < national_length && a.takeLast(local_length) == q.takeLast(local_length)) return local
         if (q.length < min_partial_digits) return 0
-        if (a.startsWith(q) || national_part(a).startsWith(q) || national_part(a).startsWith(national_part(q))) return prefix
-        if (a.contains(q) || a.contains(national_part(q))) return partial
+        val q_national = national_part(q).takeIf { it.length >= min_partial_digits } ?: q
+        if (a.startsWith(q) || national_part(a).startsWith(q) || national_part(a).startsWith(q_national)) return prefix
+        if (a.contains(q) || a.contains(q_national)) return partial
         return 0
     }
 }

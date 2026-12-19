@@ -21,10 +21,8 @@
 
 package org.astermail.messages.account.ui
 
-import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -52,15 +50,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -68,10 +67,11 @@ import compose.icons.TablerIcons
 import compose.icons.tablericons.Logout
 import compose.icons.tablericons.Plus
 import compose.icons.tablericons.Power
-import compose.icons.tablericons.X
+import compose.icons.tablericons.Trash
 import kotlinx.coroutines.launch
 import org.astermail.android.design.AsterMaterial
 import org.astermail.android.design.AsterRadius
+import org.astermail.android.design.AsterSpacing
 import org.astermail.android.design.aster_sheet_container_color
 import org.astermail.android.design.components.AsterAlertDialog
 import org.astermail.android.design.components.AsterBottomSheet
@@ -79,7 +79,6 @@ import org.astermail.android.design.components.AsterPlanTag
 import org.astermail.android.design.components.DialogConfirmStyle
 import org.astermail.android.design.components.aster_plan_kind
 import org.astermail.android.design.components.aster_plan_kind_of
-import org.astermail.android.design.components.remember_press_scale
 import org.astermail.messages.account.AccountProfile
 import org.astermail.messages.account.AccountRepository
 import org.astermail.messages.account.AccountState
@@ -87,25 +86,37 @@ import org.astermail.messages.account.R
 import org.astermail.messages.account.StoredAccount
 import java.util.Calendar
 
-private val header_avatar_size = 34.dp
-private val header_ringed_avatar_size = 28.dp
-private const val header_pressed_scale = 0.92f
-private const val tile_pressed_scale = 0.98f
+val account_header_button_size = 48.dp
+val account_header_avatar_size = 34.dp
+private val account_header_icon_size = 24.dp
 private val switcher_gap = 8.dp
 private val switcher_card_shape = RoundedCornerShape(AsterRadius.island)
 private val switcher_pill_shape = RoundedCornerShape(999.dp)
 private val switcher_profile_avatar = 48.dp
 private val switcher_row_avatar = 32.dp
 private val switcher_row_height = 60.dp
-private val switcher_tile_height = 56.dp
 private val switcher_tile_padding = 14.dp
 private val switcher_icon_box = 30.dp
 private val switcher_icon_size = 20.dp
 private val switcher_power_tile_width = 54.dp
 private val switcher_remove_touch = 40.dp
 
+fun account_header_end_inset(ring_enabled: Boolean): Dp {
+    val icon_inset = (account_header_button_size - account_header_icon_size) / 2
+    val visual_size = if (ring_enabled) account_header_avatar_size + plan_ring_inset * 2 else account_header_avatar_size
+    val avatar_inset = (account_header_button_size - visual_size) / 2
+    return (icon_inset - avatar_inset).coerceAtLeast(0.dp)
+}
+
+fun account_switcher_name(display_name: String?, email: String): String =
+    display_name?.trim()?.takeIf { it.isNotEmpty() } ?: email.substringBefore('@').ifEmpty { email }
+
+internal enum class add_account_action { sign_in, limit }
+
+internal fun add_account_action_for(account_count: Int, max_accounts: Int): add_account_action =
+    if (account_count >= max_accounts) add_account_action.limit else add_account_action.sign_in
+
 private sealed interface switcher_dialog {
-    data object add : switcher_dialog
     data object limit : switcher_dialog
     data object sign_out : switcher_dialog
     data object sign_out_all : switcher_dialog
@@ -131,33 +142,24 @@ fun AccountHeaderAvatar(
     val account = state as? AccountState.signed_in ?: return
     val snapshot by repo.snapshot.collectAsStateWithLifecycle()
     var open by remember { mutableStateOf(false) }
-    val interaction = remember { MutableInteractionSource() }
-    val press_scale = remember_press_scale(interaction, header_pressed_scale)
     val ringed = snapshot.loaded && snapshot.is_paid
     val label = stringResource(R.string.account_switcher_open)
     Box(
         modifier = modifier
-            .graphicsLayer {
-                scaleX = press_scale.value
-                scaleY = press_scale.value
-            }
+            .padding(end = account_header_end_inset(ringed))
+            .size(account_header_button_size)
             .clip(CircleShape)
-            .clickable(
-                interactionSource = interaction,
-                indication = null,
-                role = Role.Button,
-                onClick = { open = true },
-            )
+            .clickable(role = Role.Button, onClick = { open = true })
             .semantics { contentDescription = label },
         contentAlignment = Alignment.Center,
     ) {
-        val avatar_size = if (ringed) header_ringed_avatar_size else header_avatar_size
-        plan_ring(size = avatar_size, enabled = ringed) {
+        plan_ring(size = account_header_avatar_size, enabled = ringed) {
             AccountProfileAvatar(
                 profile = snapshot.profile,
                 email = account.email_display,
-                size = avatar_size,
+                size = account_header_avatar_size,
                 loading = !snapshot.loaded,
+                modifier = Modifier.clearAndSetSemantics {},
             )
         }
     }
@@ -189,7 +191,7 @@ private fun account_switcher_sheet(
     val colors = AsterMaterial.colors
     val scope = rememberCoroutineScope()
     val snapshot by repo.snapshot.collectAsStateWithLifecycle()
-    val card = lerp(aster_sheet_container_color(colors), colors.text_primary, 0.07f)
+    val card = lerp(aster_sheet_container_color(colors), colors.text_primary, 0.05f)
     var dialog by remember { mutableStateOf<switcher_dialog?>(null) }
     var busy by remember { mutableStateOf(false) }
     val others = snapshot.others
@@ -231,6 +233,7 @@ private fun account_switcher_sheet(
                     account = other,
                     card = card,
                     enabled = !busy,
+                    any_paid = others.any { it.is_paid },
                     on_switch = { run({ repo.switch_account(other.id) }, close_sheet = true) },
                     on_remove = { dialog = switcher_dialog.remove(other) },
                 )
@@ -242,7 +245,10 @@ private fun account_switcher_sheet(
                 enabled = !busy,
                 meta = stringResource(R.string.account_switcher_count, account_count, AccountRepository.max_accounts),
                 on_click = {
-                    dialog = if (account_count >= AccountRepository.max_accounts) switcher_dialog.limit else switcher_dialog.add
+                    when (add_account_action_for(account_count, AccountRepository.max_accounts)) {
+                        add_account_action.limit -> dialog = switcher_dialog.limit
+                        add_account_action.sign_in -> on_add_account()
+                    }
                 },
             )
             Row(horizontalArrangement = Arrangement.spacedBy(switcher_gap)) {
@@ -260,7 +266,7 @@ private fun account_switcher_sheet(
                     Box(
                         modifier = Modifier
                             .width(switcher_power_tile_width)
-                            .height(switcher_tile_height)
+                            .heightIn(min = AsterSpacing.row_min_height)
                             .clip(switcher_card_shape)
                             .background(card)
                             .clickable(enabled = !busy, role = Role.Button) { dialog = switcher_dialog.sign_out_all }
@@ -276,21 +282,11 @@ private fun account_switcher_sheet(
                     }
                 }
             }
+            Spacer(Modifier.height(AsterSpacing.md))
         }
     }
 
     when (val current = dialog) {
-        switcher_dialog.add -> AsterAlertDialog(
-            on_dismiss = { dialog = null },
-            title = stringResource(R.string.account_add_confirm_title),
-            message = stringResource(R.string.account_add_confirm_body, account.email_display),
-            confirm_label = stringResource(R.string.account_action_continue),
-            cancel_label = stringResource(R.string.account_action_cancel),
-            on_confirm = {
-                dialog = null
-                on_add_account()
-            },
-        )
         switcher_dialog.limit -> AsterAlertDialog(
             on_dismiss = { dialog = null },
             title = stringResource(R.string.account_limit_title),
@@ -365,20 +361,20 @@ private fun profile_card(
 ) {
     val colors = AsterMaterial.colors
     val plan_label = if (is_paid) account_plan_label(plan_code) else null
-    val name = account_display_name(profile, email)
+    val name = account_switcher_name(profile?.display_name, email)
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .clip(switcher_card_shape)
             .background(card)
-            .padding(switcher_tile_padding),
+            .padding(AsterSpacing.lg),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             plan_ring(size = switcher_profile_avatar, enabled = is_paid) {
                 AccountProfileAvatar(profile = profile, email = email, size = switcher_profile_avatar, loading = loading)
             }
             Spacer(Modifier.width(14.dp))
-            Column(modifier = Modifier.weight(1f)) {
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(text = greeting(), color = colors.text_secondary, fontSize = 13.sp, maxLines = 1)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
@@ -395,15 +391,13 @@ private fun profile_card(
                         AsterPlanTag(text = plan_label, plan = aster_plan_kind_of(plan_code))
                     }
                 }
-                if (name != email) {
-                    Text(
-                        text = email,
-                        color = colors.text_secondary,
-                        fontSize = 13.sp,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
+                Text(
+                    text = email,
+                    color = colors.text_secondary,
+                    fontSize = 13.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
         }
         Spacer(Modifier.height(14.dp))
@@ -431,11 +425,12 @@ private fun other_account_row(
     account: StoredAccount,
     card: Color,
     enabled: Boolean,
+    any_paid: Boolean,
     on_switch: () -> Unit,
     on_remove: () -> Unit,
 ) {
     val colors = AsterMaterial.colors
-    val name = account_display_name(account.profile, account.email)
+    val name = account_switcher_name(account.display_name, account.email)
     val switch_label = stringResource(R.string.account_switcher_switch_to, account.email)
     val remove_label = stringResource(R.string.account_switcher_remove, account.email)
     Row(
@@ -445,14 +440,19 @@ private fun other_account_row(
             .clip(switcher_card_shape)
             .background(card)
             .clickable(enabled = enabled, role = Role.Button, onClickLabel = switch_label, onClick = on_switch)
-            .padding(start = switcher_tile_padding, end = 6.dp),
+            .padding(start = switcher_tile_padding, end = 6.dp, top = 8.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        plan_ring(size = switcher_row_avatar, enabled = account.is_paid) {
-            AccountProfileAvatar(profile = account.profile, email = account.email, size = switcher_row_avatar)
+        Box(
+            modifier = if (any_paid) Modifier.size(switcher_row_avatar + plan_ring_inset * 2) else Modifier,
+            contentAlignment = Alignment.Center,
+        ) {
+            plan_ring(size = switcher_row_avatar, enabled = account.is_paid) {
+                AccountProfileAvatar(profile = account.profile, email = account.email, size = switcher_row_avatar)
+            }
         }
-        Spacer(Modifier.width(12.dp))
-        Column(modifier = Modifier.weight(1f)) {
+        Spacer(Modifier.width(14.dp))
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
                 text = name,
                 color = colors.text_primary,
@@ -461,15 +461,13 @@ private fun other_account_row(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            if (name != account.email) {
-                Text(
-                    text = account.email,
-                    color = colors.text_secondary,
-                    fontSize = 13.sp,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
+            Text(
+                text = account.email,
+                color = colors.text_secondary,
+                fontSize = 13.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
         Box(
             modifier = Modifier
@@ -480,9 +478,9 @@ private fun other_account_row(
             contentAlignment = Alignment.Center,
         ) {
             Icon(
-                imageVector = TablerIcons.X,
+                imageVector = TablerIcons.Trash,
                 contentDescription = null,
-                tint = colors.text_tertiary,
+                tint = colors.text_secondary,
                 modifier = Modifier.size(18.dp),
             )
         }
@@ -501,26 +499,14 @@ private fun switcher_tile(
     destructive: Boolean = false,
 ) {
     val colors = AsterMaterial.colors
-    val interaction = remember { MutableInteractionSource() }
-    val press_scale = remember_press_scale(interaction, tile_pressed_scale)
     val tint = if (destructive) colors.danger else colors.text_primary
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .height(switcher_tile_height)
-            .graphicsLayer {
-                scaleX = press_scale.value
-                scaleY = press_scale.value
-            }
+            .heightIn(min = AsterSpacing.row_min_height)
             .clip(switcher_card_shape)
             .background(card)
-            .clickable(
-                interactionSource = interaction,
-                indication = LocalIndication.current,
-                enabled = enabled,
-                role = Role.Button,
-                onClick = on_click,
-            )
+            .clickable(enabled = enabled, role = Role.Button, onClick = on_click)
             .padding(horizontal = switcher_tile_padding),
         verticalAlignment = Alignment.CenterVertically,
     ) {

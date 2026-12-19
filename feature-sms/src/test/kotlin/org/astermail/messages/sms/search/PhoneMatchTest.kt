@@ -73,6 +73,31 @@ class PhoneMatchTest {
     }
 
     @Test
+    fun pasted_numbers_with_unicode_spaces_and_dashes_match() {
+        assertEquals("4155551234", PhoneMatch.query_digits("415\u00a0555\u20111234"))
+        assertEquals("4155551234", PhoneMatch.query_digits("415\u2013555\u20131234"))
+        assertEquals(PhoneMatch.exact, score("415-555-1234", "415\u202f555\u202f1234"))
+    }
+
+    @Test
+    fun non_ascii_digits_are_normalized() {
+        assertEquals("4155551234", PhoneMatch.query_digits("\u0664\u0661\u0665\u0665\u0665\u0665\u0661\u0662\u0663\u0664"))
+        assertEquals(PhoneMatch.exact, score("4155551234", "\uff14\uff11\uff15\uff15\uff15\uff15\uff11\uff12\uff13\uff14"))
+    }
+
+    @Test
+    fun trunk_zero_prefix_matches_international_form() {
+        assertEquals(PhoneMatch.partial, score("+44 7700 900123", "07700"))
+        assertEquals(PhoneMatch.national, score("+44 7700 900123", "07700 900123"))
+    }
+
+    @Test
+    fun zeros_only_query_does_not_match_everything() {
+        assertEquals(0, score("+1 415 555 1234", "000"))
+        assertEquals(0, score("+1 415 555 1234", "012"))
+    }
+
+    @Test
     fun ranking_order_is_exact_then_national_then_local_then_partial() {
         assertTrue(PhoneMatch.exact > PhoneMatch.national)
         assertTrue(PhoneMatch.national > PhoneMatch.local)

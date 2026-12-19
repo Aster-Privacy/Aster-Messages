@@ -260,7 +260,7 @@ fun inbox_filter_chip(
     val colors = AsterMaterial.colors
     val reduce_motion = aster_reduce_motion()
     val show_clear = active && clearable
-    val spec: AnimationSpec<Color> = if (reduce_motion) tween(AsterDuration.instant) else AsterSpring.effects_default()
+    val spec: AnimationSpec<Color> = if (reduce_motion) tween(AsterDuration.instant) else AsterSpring.effects()
     val bg by animateColorAsState(if (active) colors.accent_blue else search_field_bg_color(colors), spec, label = "inbox_chip_bg")
     val fg by animateColorAsState(if (active) colors.on_accent else colors.text_primary, spec, label = "inbox_chip_fg")
     val count_fg by animateColorAsState(

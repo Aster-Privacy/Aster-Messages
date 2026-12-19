@@ -298,12 +298,12 @@ fun ScheduledMessagesBar(
     val enter: EnterTransition = if (reduce_motion) {
         fadeIn(snap())
     } else {
-        expandVertically(AsterSpring.spatial_default()) + fadeIn(AsterSpring.effects_default())
+        expandVertically(AsterSpring.spatial()) + fadeIn(AsterSpring.effects())
     }
     val exit: ExitTransition = if (reduce_motion) {
         fadeOut(snap())
     } else {
-        shrinkVertically(AsterSpring.spatial_fast()) + fadeOut(AsterSpring.effects_fast())
+        shrinkVertically(AsterSpring.fast_spatial()) + fadeOut(AsterSpring.fast_effects())
     }
     val next = items.minByOrNull { it.send_at }
     AnimatedVisibility(visible = next != null, enter = enter, exit = exit, modifier = modifier) {
@@ -366,7 +366,7 @@ fun ScheduledMessagesSheet(
                 items(items, key = { it.id }) { item ->
                     Column(modifier = Modifier.fillMaxWidth().animateItem().padding(horizontal = AsterSpacing.xxl, vertical = AsterSpacing.sm)) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(AsterSpacing.sm)) {
-                            Icon(imageVector = TablerIcons.Clock, contentDescription = null, tint = colors.accent_blue, modifier = Modifier.size(18.dp))
+                            Icon(imageVector = TablerIcons.Clock, contentDescription = null, tint = colors.text_secondary, modifier = Modifier.size(18.dp))
                             Text(
                                 text = ScheduleFormat.full(context, item.send_at),
                                 color = colors.text_primary,

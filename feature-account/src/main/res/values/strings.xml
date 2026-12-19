@@ -85,8 +85,6 @@
     <string name="account_switcher_sign_out_all">Sign out of all accounts</string>
     <string name="account_switcher_switch_to">Switch to %1$s</string>
     <string name="account_switcher_remove">Remove %1$s</string>
-    <string name="account_add_confirm_title">Add another account?</string>
-    <string name="account_add_confirm_body">You stay signed in to %1$s, and you can switch between accounts at any time.</string>
     <string name="account_limit_title">Account limit reached</string>
     <string name="account_limit_body">You can stay signed in to %1$d accounts on this phone. To add another account, remove one first.</string>
     <string name="account_remove_confirm_title">Remove this account?</string>

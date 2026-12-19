@@ -2,9 +2,12 @@ Aster Messages 1.0 is here, and the app is now open source.
 
 What's new:
 
+- A refreshed design that matches Aster Mail.
+- You can choose whether a swipe asks before it deletes a conversation.
 - Copied phone numbers and photos are hidden from clipboard previews and clear after a minute.
 
 Fixed:
 
 - A picture message interrupted while sending is no longer sent twice.
 - Slow picture messages are no longer marked as failed too early.
+- Empty and outdated drafts no longer appear in the list.

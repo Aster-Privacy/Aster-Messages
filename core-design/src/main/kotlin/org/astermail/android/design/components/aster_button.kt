@@ -21,13 +21,12 @@
 
 package org.astermail.android.design.components
 
-import org.astermail.android.design.remember_click_interaction
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -40,11 +39,13 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import androidx.compose.material3.LocalTextStyle
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -52,42 +53,85 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.astermail.android.design.AsterDuration
 import org.astermail.android.design.AsterEasing
 import org.astermail.android.design.AsterMaterial
+import org.astermail.android.design.AsterMotionSpec
+import org.astermail.android.design.aster_collapse_horizontal_out
+import org.astermail.android.design.aster_expand_horizontal_in
+import org.astermail.android.design.aster_fade_in
+import org.astermail.android.design.aster_fade_out
+import org.astermail.android.design.aster_reduce_motion
 import org.astermail.android.design.AsterSpacing
-import org.astermail.android.design.SquircleShape
+import org.astermail.android.design.AsterShapes
+import androidx.compose.material3.ripple
+import org.astermail.android.design.control_surface_color
+import org.astermail.android.design.disabled_surface_color
 import org.astermail.android.design.darken
 
 private val aster_button_height = 54.dp
-private val aster_button_shape = SquircleShape(999.dp)
+private val aster_button_compact_height = 40.dp
+private val aster_button_compact_label_size = 14.sp
+private val aster_button_shape = AsterShapes.control
 private val aster_button_label_size = 16.sp
 private val aster_button_spinner_size = 20.dp
+private const val aster_button_min_label_scale = 0.75f
 
 private val depth_red = Color(0xFFDC2626)
 
 @Composable
-private fun aster_button_label(label: String, content_color: Color) {
-    Text(
+private fun aster_button_label(
+    label: String,
+    content_color: Color,
+    label_size: androidx.compose.ui.unit.TextUnit = aster_button_label_size,
+    modifier: Modifier = Modifier,
+    fit_width: Boolean = false,
+) {
+    if (!fit_width) {
+        Text(
+            text = label,
+            fontSize = label_size,
+            fontWeight = FontWeight.SemiBold,
+            color = content_color,
+            maxLines = 1,
+            softWrap = false,
+            modifier = modifier,
+        )
+        return
+    }
+    BasicText(
         text = label,
-        fontSize = aster_button_label_size,
-        fontWeight = FontWeight.SemiBold,
-        color = content_color,
+        modifier = modifier,
+        style = LocalTextStyle.current.merge(
+            TextStyle(
+                fontSize = label_size,
+                fontWeight = FontWeight.SemiBold,
+                color = content_color,
+                textAlign = TextAlign.Center,
+            ),
+        ),
         maxLines = 1,
         softWrap = false,
+        autoSize = TextAutoSize.StepBased(
+            minFontSize = label_size * aster_button_min_label_scale,
+            maxFontSize = label_size,
+            stepSize = 0.5.sp,
+        ),
     )
 }
 
 @Composable
 private fun aster_button_spinner(content_color: Color) {
-    CircularProgressIndicator(
+    org.astermail.android.design.components.aster_spinner(
         modifier = Modifier.size(aster_button_spinner_size),
         color = content_color,
-        strokeWidth = 2.dp,
+        stroke_width = 2.dp,
     )
 }
 
@@ -96,36 +140,74 @@ private fun aster_button_content(
     label: String,
     is_loading: Boolean,
     content_color: Color,
+    label_size: androidx.compose.ui.unit.TextUnit = aster_button_label_size,
+    stretch: Boolean = true,
+    modifier: Modifier = Modifier,
 ) {
+    val reduce_motion = aster_reduce_motion()
+    if (!stretch) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center,
+        ) {
+            aster_button_label(label, content_color, label_size)
+            AnimatedVisibility(
+                visible = is_loading,
+                enter = aster_expand_horizontal_in(reduce_motion),
+                exit = aster_collapse_horizontal_out(reduce_motion),
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Spacer(modifier = Modifier.width(AsterSpacing.sm))
+                    aster_button_spinner(content_color)
+                }
+            }
+        }
+        return
+    }
+    val label_alpha by animateFloatAsState(
+        targetValue = if (is_loading) 0f else 1f,
+        animationSpec = when {
+            reduce_motion -> tween(
+                if (is_loading) AsterMotionSpec.reduced_fade_out_ms else AsterMotionSpec.reduced_fade_ms,
+                easing = LinearEasing,
+            )
+            is_loading -> tween(AsterMotionSpec.fade_exit_ms, easing = AsterEasing.emphasized_accelerate)
+            else -> tween(AsterMotionSpec.fade_enter_ms, easing = AsterEasing.emphasized_decelerate)
+        },
+        label = "btn_label_alpha",
+    )
     Box(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier,
         contentAlignment = Alignment.Center,
     ) {
-        aster_button_label(label, content_color)
-        if (is_loading) {
-            Box(modifier = Modifier.align(Alignment.CenterEnd)) {
-                aster_button_spinner(content_color)
-            }
+        aster_button_label(
+            label,
+            content_color,
+            label_size,
+            Modifier.graphicsLayer { alpha = label_alpha },
+            fit_width = true,
+        )
+        AnimatedVisibility(
+            visible = is_loading,
+            enter = aster_fade_in(reduce_motion),
+            exit = aster_fade_out(reduce_motion),
+        ) {
+            aster_button_spinner(content_color)
         }
     }
 }
 
 @Composable
-private fun aster_button_trailing_content(
-    label: String,
-    is_loading: Boolean,
-    content_color: Color,
-) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.Center,
-    ) {
-        aster_button_label(label, content_color)
-        if (is_loading) {
-            Spacer(modifier = Modifier.width(AsterSpacing.sm))
-            aster_button_spinner(content_color)
-        }
-    }
+private fun press_scale(pressed: Boolean, interactive: Boolean, label: String): Float {
+    val scale by animateFloatAsState(
+        targetValue = if (pressed && interactive) 0.965f else 1f,
+        animationSpec = tween(
+            durationMillis = if (pressed) AsterDuration.tap_down else AsterDuration.tap_up,
+            easing = AsterEasing.tap_down,
+        ),
+        label = label,
+    )
+    return scale
 }
 
 @Composable
@@ -169,6 +251,30 @@ fun AsterAccentButton(
 }
 
 @Composable
+fun AsterCompactButton(
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    is_loading: Boolean = false,
+    fill: Color = AsterMaterial.colors.accent_blue,
+    content_color: Color = AsterMaterial.colors.on_accent,
+) {
+    depth_button(
+        label = label,
+        onClick = onClick,
+        modifier = modifier,
+        enabled = enabled,
+        is_loading = is_loading,
+        fill = fill,
+        content_color = content_color,
+        stretch = false,
+        height = aster_button_compact_height,
+        label_size = aster_button_compact_label_size,
+    )
+}
+
+@Composable
 private fun depth_button(
     label: String,
     onClick: () -> Unit,
@@ -177,21 +283,19 @@ private fun depth_button(
     is_loading: Boolean,
     fill: Color,
     content_color: Color = Color.White,
+    stretch: Boolean = true,
+    height: androidx.compose.ui.unit.Dp = aster_button_height,
+    label_size: androidx.compose.ui.unit.TextUnit = aster_button_label_size,
 ) {
+    val colors = AsterMaterial.colors
     val interactive = enabled && !is_loading
-    val interaction = remember_click_interaction()
+    val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
-    val scale by animateFloatAsState(
-        targetValue = if (pressed && interactive) 0.965f else 1f,
-        animationSpec = tween(
-            durationMillis = if (pressed) AsterDuration.tap_down else AsterDuration.tap_up,
-            easing = AsterEasing.tap_down,
-        ),
-        label = "btn_scale",
-    )
-    val alpha = if (interactive) 1f else 0.5f
+    val scale = press_scale(pressed, interactive, "btn_scale")
+    val resting_fill = if (enabled) fill else disabled_surface_color(colors)
+    val resolved_content = if (enabled) content_color else colors.text_muted
     val press_color by animateColorAsState(
-        targetValue = if (pressed && interactive) fill.darken(0.12f) else fill,
+        targetValue = if (pressed && interactive) resting_fill.darken(0.12f) else resting_fill,
         animationSpec = tween(
             durationMillis = if (pressed) AsterDuration.tap_down else AsterDuration.tap_up,
             easing = AsterEasing.tap_down,
@@ -200,14 +304,14 @@ private fun depth_button(
     )
     Box(
         modifier = modifier
-            .fillMaxWidth()
-            .height(aster_button_height)
+            .then(if (stretch) Modifier.fillMaxWidth() else Modifier)
+            .height(height)
             .graphicsLayer { scaleX = scale; scaleY = scale }
             .clip(aster_button_shape)
-            .background(press_color.copy(alpha = alpha), aster_button_shape)
-            .border(1.dp, content_color.copy(alpha = 0.10f * alpha), aster_button_shape)
+            .background(press_color, aster_button_shape)
             .clickable(
                 enabled = interactive,
+                role = Role.Button,
                 interactionSource = interaction,
                 indication = null,
                 onClick = onClick,
@@ -215,7 +319,14 @@ private fun depth_button(
             .padding(horizontal = AsterSpacing.lg),
         contentAlignment = Alignment.Center,
     ) {
-        aster_button_content(label, is_loading, content_color.copy(alpha = if (interactive) 1f else 0.8f))
+        aster_button_content(
+            label,
+            is_loading,
+            resolved_content,
+            label_size,
+            stretch,
+            Modifier.fillMaxWidth(),
+        )
     }
 }
 
@@ -228,40 +339,15 @@ fun AsterSecondaryButton(
     is_loading: Boolean = false,
 ) {
     val colors = AsterMaterial.colors
-    val interaction = remember_click_interaction()
-    val pressed by interaction.collectIsPressedAsState()
-    val scale by animateFloatAsState(
-        targetValue = if (pressed && enabled && !is_loading) 0.965f else 1f,
-        animationSpec = tween(
-            durationMillis = if (pressed) AsterDuration.tap_down else AsterDuration.tap_up,
-            easing = AsterEasing.tap_down,
-        ),
-        label = "sec_btn_scale",
-    )
-    OutlinedButton(
+    depth_button(
+        label = label,
         onClick = onClick,
-        enabled = enabled && !is_loading,
-        interactionSource = interaction,
-        modifier = modifier
-            .fillMaxWidth()
-            .height(aster_button_height)
-            .graphicsLayer {
-                scaleX = scale
-                scaleY = scale
-                alpha = if (enabled && !is_loading) 1f else 0.5f
-            },
-        shape = aster_button_shape,
-        colors = ButtonDefaults.outlinedButtonColors(
-            containerColor = colors.secondary_control_bg,
-            contentColor = colors.text_primary,
-            disabledContainerColor = colors.secondary_control_bg,
-            disabledContentColor = colors.text_primary,
-        ),
-        border = if (colors.secondary_control_border == Color.Transparent) null else BorderStroke(1.dp, colors.secondary_control_border),
-        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = AsterSpacing.lg),
-    ) {
-        aster_button_content(label, is_loading, colors.text_primary)
-    }
+        modifier = modifier,
+        enabled = enabled,
+        is_loading = is_loading,
+        fill = control_surface_color(colors),
+        content_color = colors.text_primary,
+    )
 }
 
 @Composable
@@ -273,32 +359,82 @@ fun AsterGhostButton(
     is_loading: Boolean = false,
 ) {
     val colors = AsterMaterial.colors
-    val interaction = remember_click_interaction()
+    val interactive = enabled && !is_loading
+    val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
-    val scale by animateFloatAsState(
-        targetValue = if (pressed && enabled && !is_loading) 0.965f else 1f,
-        animationSpec = tween(
-            durationMillis = if (pressed) AsterDuration.tap_down else AsterDuration.tap_up,
-            easing = AsterEasing.tap_down,
-        ),
-        label = "ghost_btn_scale",
-    )
-    TextButton(
-        onClick = onClick,
-        enabled = enabled && !is_loading,
-        interactionSource = interaction,
+    val scale = press_scale(pressed, interactive, "ghost_btn_scale")
+    val content_color = if (enabled) colors.accent_blue else colors.text_muted
+    Box(
         modifier = modifier
             .height(aster_button_height)
-            .graphicsLayer { scaleX = scale; scaleY = scale },
-        shape = aster_button_shape,
-        colors = ButtonDefaults.textButtonColors(
-            contentColor = colors.accent_blue,
-            disabledContentColor = colors.text_muted,
-        ),
-        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = AsterSpacing.lg),
+            .graphicsLayer { scaleX = scale; scaleY = scale }
+            .clip(aster_button_shape)
+            .clickable(
+                enabled = interactive,
+                role = Role.Button,
+                interactionSource = interaction,
+                indication = ripple(color = colors.accent_blue),
+                onClick = onClick,
+            )
+            .padding(horizontal = AsterSpacing.lg),
+        contentAlignment = Alignment.Center,
     ) {
-        aster_button_trailing_content(label, is_loading, colors.accent_blue)
+        aster_button_content(label, is_loading, content_color)
     }
+}
+
+@Composable
+fun AsterCompactGhostButton(
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    content_color: Color = Color.Unspecified,
+) {
+    val colors = AsterMaterial.colors
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val scale = press_scale(pressed, enabled, "compact_ghost_btn_scale")
+    val resting_color = if (content_color == Color.Unspecified) colors.accent_blue else content_color
+    val resolved_color = if (enabled) resting_color else colors.text_muted
+    Box(
+        modifier = modifier
+            .height(aster_button_compact_height)
+            .graphicsLayer { scaleX = scale; scaleY = scale }
+            .clip(aster_button_shape)
+            .clickable(
+                enabled = enabled,
+                role = Role.Button,
+                interactionSource = interaction,
+                indication = ripple(color = resting_color),
+                onClick = onClick,
+            )
+            .padding(horizontal = AsterSpacing.md),
+        contentAlignment = Alignment.Center,
+    ) {
+        aster_button_content(label, false, resolved_color, aster_button_compact_label_size, false)
+    }
+}
+
+@Composable
+fun AsterCompactDestructiveButton(
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    is_loading: Boolean = false,
+) {
+    depth_button(
+        label = label,
+        onClick = onClick,
+        modifier = modifier,
+        enabled = enabled,
+        is_loading = is_loading,
+        fill = depth_red,
+        stretch = false,
+        height = aster_button_compact_height,
+        label_size = aster_button_compact_label_size,
+    )
 }
 
 @Composable

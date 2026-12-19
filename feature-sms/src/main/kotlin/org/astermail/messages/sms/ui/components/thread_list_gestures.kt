@@ -135,7 +135,7 @@ fun Modifier.thread_list_gestures(
     val current_end by rememberUpdatedState(on_select_end)
     val current_scroll by rememberUpdatedState(scroll_by)
     val current_reveal_enabled by rememberUpdatedState(reveal_enabled)
-    val settle = remember(reduce_motion) { if (reduce_motion) null else AsterSpring.spatial_default<Float>() }
+    val settle = remember(reduce_motion) { if (reduce_motion) null else AsterSpring.spatial<Float>() }
     return this.pointerInput(reveal_max_px, rtl, edge_px, speed_px, reply_offset) {
         coroutineScope {
             awaitEachGesture {

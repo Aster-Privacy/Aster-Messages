@@ -158,7 +158,7 @@ private fun help_topic_row(question: String, answer: String, expanded: Boolean, 
     val reduce_motion = aster_reduce_motion()
     val rotation by animateFloatAsState(
         targetValue = if (expanded) 180f else 0f,
-        animationSpec = if (reduce_motion) snap() else AsterSpring.spatial_default(),
+        animationSpec = if (reduce_motion) snap() else AsterSpring.spatial(),
         label = "help_chevron",
     )
     val state_label = resources.getString(if (expanded) R.string.help_topic_expanded else R.string.help_topic_collapsed)
@@ -190,8 +190,8 @@ private fun help_topic_row(question: String, answer: String, expanded: Boolean, 
         }
         AnimatedVisibility(
             visible = expanded,
-            enter = if (reduce_motion) fadeIn(snap()) else fadeIn(AsterSpring.effects_default()) + expandVertically(AsterSpring.spatial_default()),
-            exit = if (reduce_motion) fadeOut(snap()) else fadeOut(AsterSpring.effects_fast()) + shrinkVertically(AsterSpring.spatial_default()),
+            enter = if (reduce_motion) fadeIn(snap()) else fadeIn(AsterSpring.effects()) + expandVertically(AsterSpring.spatial()),
+            exit = if (reduce_motion) fadeOut(snap()) else fadeOut(AsterSpring.fast_effects()) + shrinkVertically(AsterSpring.spatial()),
         ) {
             Text(
                 text = answer,

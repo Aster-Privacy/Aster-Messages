@@ -106,7 +106,7 @@ private fun carrier_report_toggle(checked: Boolean, on_change: (Boolean) -> Unit
     val reduce_motion = aster_reduce_motion()
     val check_alpha by animateFloatAsState(
         targetValue = if (checked) 1f else 0f,
-        animationSpec = if (reduce_motion) snap() else AsterSpring.effects_fast(),
+        animationSpec = if (reduce_motion) snap() else AsterSpring.fast_effects(),
         label = "carrier_check",
     )
     Row(

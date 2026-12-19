@@ -145,7 +145,7 @@ fun thread_voice_bubble(
     val reveal = remember(uri) { Animatable(if (cached_voice_waveform(uri) != null) 1f else 0f) }
     LaunchedEffect(waveform, reduce_motion) {
         if (waveform == null) return@LaunchedEffect
-        if (reduce_motion) reveal.snapTo(1f) else reveal.animateTo(1f, AsterSpring.effects_slow())
+        if (reduce_motion) reveal.snapTo(1f) else reveal.animateTo(1f, AsterSpring.effects())
     }
     val scrub = remember(uri) { mutableStateOf<Float?>(null) }
     val player = remember(context) { SmsGraph.from(context).voice_playback }
@@ -247,8 +247,8 @@ fun thread_voice_bubble(
                     if (reduce_motion) {
                         EnterTransition.None togetherWith ExitTransition.None
                     } else {
-                        (fadeIn(AsterSpring.effects_fast()) + scaleIn(AsterSpring.spatial_fast(), initialScale = voice_icon_enter_scale)) togetherWith
-                            (fadeOut(AsterSpring.effects_fast()) + scaleOut(AsterSpring.spatial_fast(), targetScale = voice_icon_enter_scale))
+                        (fadeIn(AsterSpring.fast_effects()) + scaleIn(AsterSpring.fast_spatial(), initialScale = voice_icon_enter_scale)) togetherWith
+                            (fadeOut(AsterSpring.fast_effects()) + scaleOut(AsterSpring.fast_spatial(), targetScale = voice_icon_enter_scale))
                     }
                 },
                 contentAlignment = Alignment.Center,
@@ -382,8 +382,8 @@ fun thread_voice_bubble(
                 )
                 AnimatedVisibility(
                     visible = active,
-                    enter = if (reduce_motion) EnterTransition.None else fadeIn(AsterSpring.effects_default()) + scaleIn(AsterSpring.spatial_fast(), initialScale = 0.8f),
-                    exit = if (reduce_motion) ExitTransition.None else fadeOut(AsterSpring.effects_fast()) + scaleOut(AsterSpring.effects_fast(), targetScale = 0.8f),
+                    enter = if (reduce_motion) EnterTransition.None else fadeIn(AsterSpring.effects()) + scaleIn(AsterSpring.fast_spatial(), initialScale = 0.8f),
+                    exit = if (reduce_motion) ExitTransition.None else fadeOut(AsterSpring.fast_effects()) + scaleOut(AsterSpring.fast_effects(), targetScale = 0.8f),
                     label = "voice_speed",
                 ) {
                     Row {

@@ -96,7 +96,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -163,8 +162,10 @@ import org.astermail.messages.sms.emoji.emoji_group
 import org.astermail.messages.sms.emoji.recent_emoji
 import org.astermail.messages.sms.ui.composer.load_recent_gifs
 import org.astermail.messages.sms.ui.composer.remember_composer_media_import
-import org.astermail.android.design.bg_elevated
-import org.astermail.android.design.hairline
+import org.astermail.android.design.aster_elevation
+import org.astermail.android.design.aster_shadow
+import org.astermail.android.design.components.aster_menu_border_color
+import org.astermail.android.design.components.aster_menu_surface_color
 
 private val default_panel_height = 300.dp
 val thread_emoji_default_height: Dp get() = default_panel_height
@@ -618,6 +619,8 @@ private fun emoji_cell(entry: emoji_entry, on_pick: (String) -> Unit) {
     }
 }
 
+private val tone_popup_rise = 6.dp
+
 private class above_anchor_position(private val gap: Int) : PopupPositionProvider {
     override fun calculatePosition(anchorBounds: IntRect, windowSize: IntSize, layoutDirection: LayoutDirection, popupContentSize: IntSize): IntOffset {
         val max_x = (windowSize.width - popupContentSize.width).coerceAtLeast(0)
@@ -651,15 +654,12 @@ private fun tone_popup(entry: emoji_entry, on_pick: (String) -> Unit, on_dismiss
         Row(
             modifier = Modifier
                 .graphicsLayer {
-                    transformOrigin = TransformOrigin(0.5f, 1f)
-                    val s = if (reduce_motion) 1f else 0.85f + 0.15f * shown
-                    scaleX = s
-                    scaleY = s
+                    translationY = if (reduce_motion) 0f else (1f - shown) * tone_popup_rise.toPx()
                     alpha = shown.coerceIn(0f, 1f)
                 }
-                .shadow(elevation = 10.dp, shape = shape)
-                .background(colors.bg_elevated, shape)
-                .border(0.5.dp, colors.hairline, shape)
+                .aster_shadow(aster_elevation.floating, shape)
+                .background(aster_menu_surface_color(), shape)
+                .border(0.5.dp, aster_menu_border_color(), shape)
                 .padding(4.dp)
                 .semantics { contentDescription = description },
             verticalAlignment = Alignment.CenterVertically,
