@@ -141,4 +141,33 @@ class SmsRepositoryQueryTest {
         provider.failing.clear()
         assertEquals("dinner at eight", repository.conversations().single().snippet)
     }
+
+    @Test
+    fun a_draft_cleared_by_a_later_message_is_hidden() {
+        thread(base + 10_000L, "hello 1")
+        sms(2L, base, Telephony.Sms.MESSAGE_TYPE_DRAFT)
+        sms(1L, base + 10_000L, Telephony.Sms.MESSAGE_TYPE_SENT)
+        assertFalse(repository.conversations().single().has_draft)
+        assertNull(repository.draft_for(1L))
+    }
+
+    @Test
+    fun a_blank_provider_draft_is_hidden() {
+        thread(base, "hello 1")
+        sms(1L, base)
+        provider.add("sms", "_id" to 2L, "thread_id" to 1L, "address" to "+15555550100", "body" to "  ", "date" to base + 5_000L, "type" to Telephony.Sms.MESSAGE_TYPE_DRAFT)
+        assertFalse(repository.conversations().single().has_draft)
+        assertNull(repository.draft_for(1L))
+    }
+
+    @Test
+    fun a_draft_newer_than_the_last_message_is_shown() {
+        thread(base + 20_000L, "hello 1")
+        sms(1L, base)
+        sms(2L, base + 20_000L, Telephony.Sms.MESSAGE_TYPE_DRAFT)
+        val conversation = repository.conversations().single()
+        assertTrue(conversation.has_draft)
+        assertEquals("hello 2", conversation.snippet)
+        assertEquals("hello 2", repository.draft_for(1L))
+    }
 }

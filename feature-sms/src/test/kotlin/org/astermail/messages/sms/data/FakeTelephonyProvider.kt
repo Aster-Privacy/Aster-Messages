@@ -60,6 +60,7 @@ class FakeTelephonyProvider : ContentProvider() {
         return when (uri.authority) {
             "sms" -> when {
                 segments.isEmpty() -> "sms" to null
+                segments[0] == "draft" -> "sms" to "type=3"
                 segments[0] == "conversations" -> "sms" to "thread_id=${segments[1]}"
                 segments[0].toLongOrNull() != null -> "sms" to "_id=${segments[0]}"
                 else -> null

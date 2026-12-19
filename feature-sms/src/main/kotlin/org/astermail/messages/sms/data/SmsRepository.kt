@@ -648,17 +648,40 @@ class SmsRepository(
     fun total_unread(): Int? = if (can_read()) unread_counts()?.values?.sum() else 0
 
     private fun draft_threads(): Map<Long, String> {
-        val out = HashMap<Long, String>()
+        val rows = ArrayList<provider_draft>()
         query(
             Telephony.Sms.Draft.CONTENT_URI,
-            arrayOf(Telephony.Sms.THREAD_ID, Telephony.Sms.BODY),
+            arrayOf(Telephony.Sms.THREAD_ID, Telephony.Sms.BODY, Telephony.Sms.DATE),
             null,
             null,
             "${Telephony.Sms.DATE} ASC",
         ) { cursor ->
-            while (cursor.moveToNext()) out[cursor.getLong(0)] = cursor.getString(1).orEmpty()
+            while (cursor.moveToNext()) rows.add(provider_draft(cursor.getLong(0), cursor.getString(1).orEmpty(), cursor.getLong(2)))
         }
-        return out
+        if (rows.isEmpty()) return emptyMap()
+        val latest = rows.asSequence()
+            .filter { it.body.isNotBlank() }
+            .map { it.thread_id }
+            .distinct()
+            .associateWith { latest_message_date(it) }
+        return live_provider_drafts(rows, latest)
+    }
+
+    private fun latest_message_date(thread_id: Long): Long {
+        var newest = 0L
+        latest_sms(thread_id) { }?.let { newest = it.date_ms }
+        query_limited(
+            Telephony.Mms.CONTENT_URI,
+            arrayOf(Telephony.Mms.DATE),
+            "${Telephony.Mms.THREAD_ID}=? AND ${Telephony.Mms.MESSAGE_BOX}!=${Telephony.Mms.MESSAGE_BOX_DRAFTS}",
+            arrayOf(thread_id.toString()),
+            "${Telephony.Mms.DATE} DESC",
+            1,
+        ) { cursor ->
+            if (cursor.moveToFirst()) newest = maxOf(newest, cursor.getLong(0) * 1000L)
+            true
+        }
+        return newest
     }
 
     private val sms_projection = arrayOf(
@@ -751,11 +774,12 @@ class SmsRepository(
 
     fun draft_for(thread_id: Long): String? {
         local_state.draft(thread_id)?.let { return it }
-        var body: String? = null
-        query(Telephony.Sms.Draft.CONTENT_URI, arrayOf(Telephony.Sms.BODY), "${Telephony.Sms.THREAD_ID}=?", arrayOf(thread_id.toString()), "${Telephony.Sms.DATE} DESC") { cursor ->
-            if (cursor.moveToFirst()) body = cursor.getString(0)
+        val rows = ArrayList<provider_draft>()
+        query(Telephony.Sms.Draft.CONTENT_URI, arrayOf(Telephony.Sms.BODY, Telephony.Sms.DATE), "${Telephony.Sms.THREAD_ID}=?", arrayOf(thread_id.toString()), "${Telephony.Sms.DATE} ASC") { cursor ->
+            while (cursor.moveToNext()) rows.add(provider_draft(thread_id, cursor.getString(0).orEmpty(), cursor.getLong(1)))
         }
-        return body
+        if (rows.none { it.body.isNotBlank() }) return null
+        return live_provider_drafts(rows, mapOf(thread_id to latest_message_date(thread_id)))[thread_id]
     }
 
     fun save_draft(thread_id: Long, address: String, body: String) {
@@ -1288,6 +1312,20 @@ internal fun cap_snippet(text: String): String {
 }
 
 internal fun all_members_known(known: List<Boolean>): Boolean = known.isNotEmpty() && known.all { it }
+
+internal data class provider_draft(val thread_id: Long, val body: String, val date: Long)
+
+internal fun live_provider_drafts(rows: List<provider_draft>, latest_message_dates: Map<Long, Long>): Map<Long, String> {
+    val newest = HashMap<Long, provider_draft>()
+    for (row in rows) {
+        val current = newest[row.thread_id]
+        if (current == null || row.date >= current.date) newest[row.thread_id] = row
+    }
+    return newest.values
+        .filter { it.body.isNotBlank() }
+        .filter { it.date >= (latest_message_dates[it.thread_id] ?: 0L) }
+        .associate { it.thread_id to it.body }
+}
 
 internal fun keeps_blank_conversation(has_draft: Boolean, message_count: Int, blank_rows: Int): Boolean =
     has_draft || message_count > blank_rows
