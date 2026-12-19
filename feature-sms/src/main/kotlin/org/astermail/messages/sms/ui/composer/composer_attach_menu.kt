@@ -183,7 +183,6 @@ fun composer_attach_menu(
     on_gif: (() -> Unit)?,
     show_schedule: Boolean = true,
 ) {
-    val colors = local_aster_colors.current
     val reduce_motion = aster_reduce_motion()
     val haptics = LocalHapticFeedback.current
     val visible = remember { MutableTransitionState(false) }

@@ -67,7 +67,7 @@ jobs:
         run: |
           cargo install cargo-ndk --version 4.1.2 --locked
           bash rust/aster-crypto-ffi/scripts/build_android.sh
-          ./gradlew assembleDebug
+          ./gradlew assembleDebug --no-build-cache
 
       - name: Analyze
         uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4

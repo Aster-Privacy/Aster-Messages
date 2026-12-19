@@ -633,7 +633,6 @@ private class above_anchor_position(private val gap: Int) : PopupPositionProvide
 
 @Composable
 private fun tone_popup(entry: emoji_entry, on_pick: (String) -> Unit, on_dismiss: () -> Unit) {
-    val colors = local_aster_colors.current
     val resources = LocalResources.current
     val density = LocalDensity.current
     val reduce_motion = aster_reduce_motion()
