@@ -10,3 +10,4 @@ Cargo.lock text eol=lf
 *.jar binary
 *.png binary
 *.ttf binary
+fastlane/**/*.txt text eol=lf
