@@ -49,14 +49,14 @@ class IndexEntry(
     val address: String?,
 ) {
     val is_mms: Boolean
-        get() = bits and SearchIndex.bit_mms != 0
+        get() = (bits and SearchIndex.bit_mms) != 0
     val outgoing: Boolean
-        get() = bits and SearchIndex.bit_outgoing != 0
+        get() = (bits and SearchIndex.bit_outgoing) != 0
 
     val key: String
         get() = message_key(id, is_mms)
 
-    fun has(bit: Int): Boolean = bits and bit != 0
+    fun has(bit: Int): Boolean = (bits and bit) != 0
 }
 
 class IndexSnapshot(

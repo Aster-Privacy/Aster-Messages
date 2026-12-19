@@ -2867,7 +2867,6 @@ private fun attachment_previews(uris: List<String>, remove_label: String, on_rem
 @Composable
 private fun recipient_field(value: String, count: Int, on_change: (String) -> Unit, on_focus: (Boolean) -> Unit) {
     val colors = local_aster_colors.current
-    val context = LocalContext.current
     val resources = LocalResources.current
     Column {
         Box(
@@ -2921,7 +2920,6 @@ private fun subject_field(
     field_surface: Modifier = Modifier,
 ) {
     val colors = local_aster_colors.current
-    val context = LocalContext.current
     val resources = LocalResources.current
     Box(
         Modifier

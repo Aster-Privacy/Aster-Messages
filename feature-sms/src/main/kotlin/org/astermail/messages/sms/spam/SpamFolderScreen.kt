@@ -166,7 +166,7 @@ fun SpamFolderScreen(
         while (true) {
             val current = System.currentTimeMillis()
             now = current
-            delay(DateUtils.MINUTE_IN_MILLIS - current % DateUtils.MINUTE_IN_MILLIS)
+            delay(DateUtils.MINUTE_IN_MILLIS - (current % DateUtils.MINUTE_IN_MILLIS))
         }
     }
 

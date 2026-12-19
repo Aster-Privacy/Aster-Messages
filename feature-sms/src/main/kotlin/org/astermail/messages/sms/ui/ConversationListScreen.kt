@@ -433,7 +433,7 @@ fun ConversationListScreen(
         while (true) {
             val current = System.currentTimeMillis()
             now = current
-            delay(DateUtils.MINUTE_IN_MILLIS - current % DateUtils.MINUTE_IN_MILLIS)
+            delay(DateUtils.MINUTE_IN_MILLIS - (current % DateUtils.MINUTE_IN_MILLIS))
         }
     }
     LaunchedEffect(all_conversations, spam_ids_state) {

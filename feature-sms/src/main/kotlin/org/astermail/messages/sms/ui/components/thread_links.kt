@@ -388,7 +388,7 @@ private fun parse_date(text: String, reference: LocalDate, day_first: Boolean): 
             "tomorrow" -> reference.plusDays(1)
             else -> {
                 val target = weekday_index(token) ?: return@let
-                val ahead = (target.value - reference.dayOfWeek.value + 7) % 7
+                val ahead = ((target.value - reference.dayOfWeek.value) + 7) % 7
                 reference.plusDays(ahead.toLong())
             }
         }
