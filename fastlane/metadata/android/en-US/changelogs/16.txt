@@ -10,4 +10,4 @@ Fixed:
 
 - A picture message interrupted while sending is no longer sent twice.
 - Slow picture messages are no longer marked as failed too early.
-- Empty and outdated drafts no longer appear in the list.
+- Empty and old drafts no longer appear in the list.
