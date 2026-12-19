@@ -75,10 +75,11 @@ import compose.icons.tablericons.Check
 import compose.icons.tablericons.Clock
 import java.text.NumberFormat
 import org.astermail.android.design.AsterDuration
+import org.astermail.android.design.AsterEasing
 import org.astermail.android.design.AsterMaterial
 import org.astermail.android.design.AsterSpacing
-import org.astermail.android.design.AsterEasing
 import org.astermail.android.design.aster_reduce_motion
+import org.astermail.android.design.ensure_contrast
 import org.astermail.messages.sms.R
 
 enum class row_status { none, draft, sending, sent, delivered, failed }
@@ -91,6 +92,7 @@ private val check_mark_size = 20.dp
 private val unread_dot_gap = 6.dp
 private val snippet_line_height = 20.dp
 private const val snippet_max_lines = 1
+private const val row_label_min_contrast = 4.5
 const val avatar_initial_ratio = 20f / 52f
 private const val badge_cap = 99
 private const val avatar_shrink = 0.4f
@@ -125,6 +127,7 @@ fun conversation_row(
     unread_count: Int = if (unread) 1 else 0,
     snippet_prefix: String? = null,
     snippet_prefix_alert: Boolean = true,
+    snippet_label: String? = null,
 ) {
     val colors = AsterMaterial.colors
     val resources = LocalResources.current
@@ -333,9 +336,24 @@ fun conversation_row(
                     modifier = Modifier.weight(1f),
                 )
             }
+            if (!snippet_label.isNullOrEmpty()) {
+                Spacer(Modifier.height(inbox_line_gap))
+                Text(
+                    text = snippet_label,
+                    color = row_label_color(colors.danger, card_color),
+                    fontSize = 13.sp,
+                    lineHeight = 18.sp,
+                    fontWeight = FontWeight.Medium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
         }
     }
 }
+
+internal fun row_label_color(tone: Color, surface: Color): Color =
+    ensure_contrast(tone, listOf(surface), row_label_min_contrast)
 
 private fun status_glyph(status: row_status): ImageVector? = when (status) {
     row_status.none, row_status.draft, row_status.sent, row_status.delivered -> null
