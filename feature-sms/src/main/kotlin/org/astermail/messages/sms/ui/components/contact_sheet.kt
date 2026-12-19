@@ -439,9 +439,7 @@ private fun option_row(
 }
 
 private fun confirm_copy(context: Context, on_notice: ((String) -> Unit)?) {
+    if (!copy_needs_notice(Build.VERSION.SDK_INT)) return
     val text = context.getString(R.string.contact_number_copied)
-    when {
-        on_notice != null -> on_notice(text)
-        Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU -> app_toast.show(context, text)
-    }
+    if (on_notice != null) on_notice(text) else app_toast.show(context, text)
 }

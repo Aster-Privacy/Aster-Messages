@@ -122,8 +122,6 @@ private val item_icon_gap = 14.dp
 private val scrim_fade = 40.dp
 private const val enter_ms = AsterDuration.short_4
 private const val exit_ms = 150
-private const val scrim_alpha_light = 0.16f
-private const val scrim_alpha_dark = 0.34f
 
 @Immutable
 private data class attach_entry(
@@ -236,7 +234,7 @@ fun composer_attach_menu(
     val pane = stringResource(R.string.ui_attach)
     val surface = aster_menu_surface_color()
     val edge_color = aster_menu_border_color()
-    val scrim_color = Color.Black.copy(alpha = if (colors.is_dark) scrim_alpha_dark else scrim_alpha_light)
+    val scrim_color = Color.Transparent
     Popup(
         popupPositionProvider = scrim_provider,
         onDismissRequest = {},

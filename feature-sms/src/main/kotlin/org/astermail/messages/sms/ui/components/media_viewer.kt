@@ -217,7 +217,7 @@ fun media_viewer(
     val drag_y = remember { Animatable(0f) }
     val entrance = remember { Animatable(if (reduce_motion) 1f else 0f) }
     val dismiss_velocity = with(density) { dismiss_velocity_dp.dp.toPx() }
-    LaunchedEffect(Unit) { if (!reduce_motion) entrance.animateTo(1f, AsterSpring.spatial_default()) }
+    LaunchedEffect(Unit) { if (!reduce_motion) entrance.animateTo(1f, AsterSpring.spatial()) }
     LaunchedEffect(notice) {
         if (notice != null) {
             delay(notice_ms)
@@ -237,10 +237,10 @@ fun media_viewer(
         }
         scope.launch {
             coroutineScope {
-                launch { entrance.animateTo(0f, AsterSpring.effects_default()) }
+                launch { entrance.animateTo(0f, AsterSpring.effects()) }
                 if (abs(drag_y.value) > 1f) {
                     val target = if (drag_y.value < 0f) -container_height else container_height
-                    launch { drag_y.animateTo(target, AsterSpring.spatial_fast()) }
+                    launch { drag_y.animateTo(target, AsterSpring.fast_spatial()) }
                 }
             }
             withFrameNanos { }
@@ -281,7 +281,7 @@ fun media_viewer(
         if (abs(y) > container_height * dismiss_fraction || abs(velocity) > dismiss_velocity) {
             close()
         } else {
-            scope.launch { if (reduce_motion) drag_y.snapTo(0f) else drag_y.animateTo(0f, AsterSpring.spatial_default()) }
+            scope.launch { if (reduce_motion) drag_y.snapTo(0f) else drag_y.animateTo(0f, AsterSpring.spatial()) }
         }
     }
 
@@ -314,7 +314,7 @@ fun media_viewer(
                 media_action("copy", TablerIcons.Copy, resources.getString(R.string.media_action_copy)) {
                     run_action(
                         work = { copy_media(context, current_item.attachment, resources.getString(R.string.media_viewer_image)) },
-                        success = if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) resources.getString(R.string.media_copied) else null,
+                        success = if (copy_needs_notice(Build.VERSION.SDK_INT)) resources.getString(R.string.media_copied) else null,
                         failure = resources.getString(R.string.media_copy_failed),
                     )
                 },
@@ -421,8 +421,8 @@ fun media_viewer(
             }
             AnimatedVisibility(
                 visible = controls_visible && !closing,
-                enter = if (reduce_motion) fadeIn(snap()) else fadeIn(AsterSpring.effects_default()),
-                exit = if (reduce_motion) fadeOut(snap()) else fadeOut(AsterSpring.effects_fast()),
+                enter = if (reduce_motion) fadeIn(snap()) else fadeIn(AsterSpring.effects()),
+                exit = if (reduce_motion) fadeOut(snap()) else fadeOut(AsterSpring.fast_effects()),
                 modifier = Modifier.align(Alignment.TopCenter),
             ) {
                 Box(
@@ -454,8 +454,8 @@ fun media_viewer(
             }
             AnimatedVisibility(
                 visible = controls_visible && !closing,
-                enter = if (reduce_motion) fadeIn(snap()) else fadeIn(AsterSpring.effects_default()),
-                exit = if (reduce_motion) fadeOut(snap()) else fadeOut(AsterSpring.effects_fast()),
+                enter = if (reduce_motion) fadeIn(snap()) else fadeIn(AsterSpring.effects()),
+                exit = if (reduce_motion) fadeOut(snap()) else fadeOut(AsterSpring.fast_effects()),
                 modifier = Modifier.align(Alignment.BottomCenter),
             ) {
                 Row(
@@ -495,8 +495,8 @@ fun media_viewer(
             }
             AnimatedVisibility(
                 visible = notice != null,
-                enter = if (reduce_motion) fadeIn(snap()) else fadeIn(AsterSpring.effects_default()),
-                exit = if (reduce_motion) fadeOut(snap()) else fadeOut(AsterSpring.effects_fast()),
+                enter = if (reduce_motion) fadeIn(snap()) else fadeIn(AsterSpring.effects()),
+                exit = if (reduce_motion) fadeOut(snap()) else fadeOut(AsterSpring.fast_effects()),
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .navigationBarsPadding()
@@ -648,8 +648,8 @@ private fun viewer_video(
         }
         AnimatedVisibility(
             visible = controls_visible && !failed,
-            enter = if (reduce_motion) fadeIn(snap()) else fadeIn(AsterSpring.effects_default()),
-            exit = if (reduce_motion) fadeOut(snap()) else fadeOut(AsterSpring.effects_fast()),
+            enter = if (reduce_motion) fadeIn(snap()) else fadeIn(AsterSpring.effects()),
+            exit = if (reduce_motion) fadeOut(snap()) else fadeOut(AsterSpring.fast_effects()),
             modifier = Modifier.align(Alignment.BottomCenter),
         ) {
             Column(

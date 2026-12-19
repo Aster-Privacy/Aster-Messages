@@ -162,8 +162,6 @@ private val menu_list_shape = SquircleShape(16.dp)
 private val bar_item_size = 42.dp
 private val bar_padding = 5.dp
 private const val lift_scale = 0.02f
-private const val scrim_alpha_light = 0.16f
-private const val scrim_alpha_dark = 0.34f
 private const val open_ms = AsterDuration.short_4
 private const val close_ms = 150
 
@@ -193,7 +191,6 @@ fun thread_message_menu(
     val shift = remember(key) { FloatArray(1) }
     val outgoing = state.outgoing
     val bounds = state.bounds
-    val scrim_alpha = if (colors.is_dark) scrim_alpha_dark else scrim_alpha_light
 
     LaunchedEffect(key) {
         haptics.performHapticFeedback(HapticFeedbackType.LongPress)
@@ -232,7 +229,6 @@ fun thread_message_menu(
         Box(
             Modifier
                 .fillMaxSize()
-                .drawBehind { drawRect(Color.Black, alpha = scrim_alpha * state.progress.value.coerceIn(0f, 1f)) }
                 .pointerInput(Unit) { detectTapGestures { state.close() } }
                 .semantics {
                     contentDescription = dismiss_label
