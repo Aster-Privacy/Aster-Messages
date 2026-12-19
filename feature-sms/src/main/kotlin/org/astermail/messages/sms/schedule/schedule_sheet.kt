@@ -366,7 +366,7 @@ fun ScheduledMessagesSheet(
                 items(items, key = { it.id }) { item ->
                     Column(modifier = Modifier.fillMaxWidth().animateItem().padding(horizontal = AsterSpacing.xxl, vertical = AsterSpacing.sm)) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(AsterSpacing.sm)) {
-                            Icon(imageVector = TablerIcons.Clock, contentDescription = null, tint = colors.accent_blue, modifier = Modifier.size(18.dp))
+                            Icon(imageVector = TablerIcons.Clock, contentDescription = null, tint = colors.text_secondary, modifier = Modifier.size(18.dp))
                             Text(
                                 text = ScheduleFormat.full(context, item.send_at),
                                 color = colors.text_primary,

@@ -1183,7 +1183,7 @@ private fun new_action_row(
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = colors.accent_blue,
+                tint = colors.text_secondary,
                 modifier = Modifier.size(24.dp),
             )
         }
@@ -1268,7 +1268,7 @@ private fun new_permission_card(on_allow: () -> Unit, modifier: Modifier = Modif
                 Icon(
                     imageVector = TablerIcons.Users,
                     contentDescription = null,
-                    tint = colors.accent_blue,
+                    tint = colors.text_secondary,
                     modifier = Modifier.size(24.dp),
                 )
             }

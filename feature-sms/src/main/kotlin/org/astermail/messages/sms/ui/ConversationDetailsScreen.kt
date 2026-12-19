@@ -730,7 +730,7 @@ private fun details_action(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        Icon(imageVector = icon, contentDescription = null, tint = colors.accent_blue, modifier = Modifier.size(details_action_icon))
+        Icon(imageVector = icon, contentDescription = null, tint = colors.text_primary, modifier = Modifier.size(details_action_icon))
         Spacer(Modifier.height(6.dp))
         Text(
             text = label,
@@ -820,7 +820,7 @@ private fun details_member_row(member: details_member, run: (Intent, Boolean) ->
                 icon = TablerIcons.Phone,
                 content_description = resources.getString(R.string.contact_call_name, member.title),
                 onClick = { run(dial_intent(member.address), false) },
-                tint = colors.accent_blue,
+                tint = colors.text_secondary,
             )
         }
     }
