@@ -131,4 +131,18 @@ class BrandDomainsTest {
         assertFalse(sender_matches_domain("AB", "ab.com"))
         assertTrue(sender_matches_domain("HSBC UK", "hsbc.co.uk"))
     }
+
+    @Test
+    fun long_dotted_text_is_safe_on_a_small_stack() {
+        val found = on_small_stack { extract_domains("a.".repeat(2_000) + "com see amazon.com") }
+        assertEquals(listOf("amazon.com"), found)
+    }
+
+    private fun <T> on_small_stack(block: () -> T): T {
+        var result: Result<T>? = null
+        val worker = Thread(null, { result = runCatching(block) }, "small_stack", 256L * 1024)
+        worker.start()
+        worker.join()
+        return result!!.getOrThrow()
+    }
 }
