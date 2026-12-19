@@ -282,8 +282,8 @@ private fun add_people_content(
                 val label = added_names.value[address]?.takeIf { it.isNotBlank() } ?: format_address(context, address)
                 AnimatedVisibility(
                     visible = true,
-                    enter = if (reduce_motion) fadeIn(snap()) else fadeIn(AsterSpring.effects_fast()) + scaleIn(AsterSpring.spatial_fast(), initialScale = 0.8f),
-                    exit = if (reduce_motion) fadeOut(snap()) else fadeOut(AsterSpring.effects_fast()) + scaleOut(AsterSpring.spatial_fast()),
+                    enter = if (reduce_motion) fadeIn(snap()) else fadeIn(AsterSpring.fast_effects()) + scaleIn(AsterSpring.fast_spatial(), initialScale = 0.8f),
+                    exit = if (reduce_motion) fadeOut(snap()) else fadeOut(AsterSpring.fast_effects()) + scaleOut(AsterSpring.fast_spatial()),
                 ) {
                     people_chip(
                         label = label,

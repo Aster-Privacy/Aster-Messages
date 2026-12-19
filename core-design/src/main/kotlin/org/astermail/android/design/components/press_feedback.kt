@@ -38,7 +38,7 @@ fun remember_press_scale(interaction: InteractionSource, pressed_scale: Float): 
     val reduce_motion = aster_reduce_motion()
     return animateFloatAsState(
         targetValue = if (pressed && !reduce_motion) pressed_scale else 1f,
-        animationSpec = if (reduce_motion) snap() else AsterSpring.spatial_fast(),
+        animationSpec = if (reduce_motion) snap() else AsterSpring.fast_spatial(),
         label = "press_scale",
     )
 }

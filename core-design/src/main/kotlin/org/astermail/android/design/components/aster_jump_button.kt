@@ -103,8 +103,8 @@ fun aster_jump_button(
             NumberFormat.getIntegerInstance(locale).format(badge_count)
         }
     }
-    val fill = if (container_color == Color.Unspecified) colors.bg_elevated else container_color
-    val tint = if (content_color == Color.Unspecified) colors.text_primary else content_color
+    val fill = if (container_color == Color.Unspecified) colors.text_primary else container_color
+    val tint = if (content_color == Color.Unspecified) colors.bg_primary else content_color
     AnimatedVisibility(
         visible = visible,
         modifier = modifier,

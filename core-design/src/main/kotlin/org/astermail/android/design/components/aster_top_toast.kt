@@ -33,11 +33,12 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.foundation.border
+import org.astermail.android.design.AsterEasing
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Box
@@ -70,7 +71,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.util.VelocityTracker
@@ -83,7 +83,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.draw.clip
@@ -98,7 +97,6 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.astermail.android.design.R
 import org.astermail.android.design.SquircleShape
-import org.astermail.android.design.acrylic
 import org.astermail.android.design.aster_reduce_motion
 import org.astermail.android.design.lighten
 import org.astermail.android.design.local_aster_colors
@@ -201,12 +199,13 @@ fun app_toast_host(modifier: Modifier = Modifier) {
 private val toast_shape = SquircleShape(26.dp)
 private val toast_control_shape = SquircleShape(999.dp)
 private val toast_control_size = 32.dp
-private val toast_max_width = 448.dp
-private val toast_shadow = 18.dp
+private val toast_max_width = 560.dp
+private val toast_shadow = 6.dp
 private val toast_dismiss_distance = 44.dp
 private val toast_dismiss_velocity = 420.dp
 private const val toast_pull_resistance = 0.32f
-private const val toast_exit_ms = 180
+private const val toast_enter_ms = 220
+private const val toast_exit_ms = 200
 private const val toast_fade_ms = 140
 
 @Composable
@@ -242,24 +241,15 @@ fun top_toast_host(
                 fadeIn(tween(toast_fade_ms))
             } else {
                 slideInVertically(
-                    animationSpec = spring(
-                        dampingRatio = 0.78f,
-                        stiffness = Spring.StiffnessMediumLow,
-                        visibilityThreshold = IntOffset(1, 1),
-                    ),
+                    animationSpec = tween(toast_enter_ms, easing = AsterEasing.emphasized_decelerate),
                     initialOffsetY = { -it },
-                ) + fadeIn(tween(toast_fade_ms)) + scaleIn(
-                    animationSpec = spring(dampingRatio = 0.8f, stiffness = Spring.StiffnessMediumLow),
-                    initialScale = 0.92f,
-                    transformOrigin = TransformOrigin(0.5f, 0f),
-                )
+                ) + fadeIn(tween(toast_enter_ms, easing = AsterEasing.emphasized_decelerate))
             },
             exit = if (reduce_motion) {
                 fadeOut(tween(toast_fade_ms))
             } else {
-                slideOutVertically(tween(toast_exit_ms)) { -it } +
-                    fadeOut(tween(toast_fade_ms)) +
-                    scaleOut(tween(toast_exit_ms), targetScale = 0.94f, transformOrigin = TransformOrigin(0.5f, 0f))
+                slideOutVertically(tween(toast_exit_ms, easing = AsterEasing.emphasized_accelerate)) { -it } +
+                    fadeOut(tween(toast_exit_ms, easing = AsterEasing.emphasized_accelerate))
             },
         ) {
             val shown = last ?: return@AnimatedVisibility
@@ -331,13 +321,14 @@ fun top_toast_surface(
 ) {
     val colors = local_aster_colors.current
     val fill = if (colors.is_dark) colors.bg_card.lighten(0.14f) else colors.bg_card
-    val control_fill = if (colors.is_dark) colors.bg_card.lighten(0.28f) else colors.bg_hover
     val action = toast.action_label?.takeIf { toast.on_action != null }
     Row(
         modifier = modifier
             .widthIn(max = toast_max_width)
             .shadow(toast_shadow, toast_shape, clip = false)
-            .acrylic(colors, toast_shape, fill)
+            .clip(toast_shape)
+            .background(fill)
+            .then(if (colors.is_dark) Modifier else Modifier.border(1.dp, colors.border_secondary, toast_shape))
             .semantics { liveRegion = LiveRegionMode.Polite }
             .padding(start = 18.dp, end = 10.dp, top = 12.dp, bottom = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -348,6 +339,7 @@ fun top_toast_surface(
             fontSize = 14.sp,
             lineHeight = 18.sp,
             fontWeight = FontWeight.Medium,
+            textAlign = TextAlign.Center,
             maxLines = if (action == null) 2 else 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f, fill = false),
@@ -379,7 +371,6 @@ fun top_toast_surface(
             modifier = Modifier
                 .size(toast_control_size)
                 .clip(toast_control_shape)
-                .background(control_fill)
                 .clickable(role = Role.Button, onClick = on_close),
             contentAlignment = Alignment.Center,
         ) {

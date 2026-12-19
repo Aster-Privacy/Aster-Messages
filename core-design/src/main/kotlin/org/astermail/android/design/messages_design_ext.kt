@@ -22,8 +22,6 @@
 package org.astermail.android.design
 
 import android.os.SystemClock
-import androidx.compose.animation.core.SpringSpec
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -39,17 +37,6 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.ColorUtils
-
-object AsterSpring {
-    private const val spatial_damping = 0.9f
-    private const val effects_damping = 1f
-    fun <T> spatial_fast(): SpringSpec<T> = spring(dampingRatio = spatial_damping, stiffness = 1400f)
-    fun <T> spatial_default(): SpringSpec<T> = spring(dampingRatio = spatial_damping, stiffness = 700f)
-    fun <T> spatial_slow(): SpringSpec<T> = spring(dampingRatio = spatial_damping, stiffness = 300f)
-    fun <T> effects_fast(): SpringSpec<T> = spring(dampingRatio = effects_damping, stiffness = 3800f)
-    fun <T> effects_default(): SpringSpec<T> = spring(dampingRatio = effects_damping, stiffness = 1600f)
-    fun <T> effects_slow(): SpringSpec<T> = spring(dampingRatio = effects_damping, stiffness = 800f)
-}
 
 private fun with_lightness(base: Color, lightness: Float, saturation: Float): Color {
     val hsl = FloatArray(3)

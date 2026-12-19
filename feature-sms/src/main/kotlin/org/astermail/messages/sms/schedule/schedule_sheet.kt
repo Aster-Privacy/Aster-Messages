@@ -298,12 +298,12 @@ fun ScheduledMessagesBar(
     val enter: EnterTransition = if (reduce_motion) {
         fadeIn(snap())
     } else {
-        expandVertically(AsterSpring.spatial_default()) + fadeIn(AsterSpring.effects_default())
+        expandVertically(AsterSpring.spatial()) + fadeIn(AsterSpring.effects())
     }
     val exit: ExitTransition = if (reduce_motion) {
         fadeOut(snap())
     } else {
-        shrinkVertically(AsterSpring.spatial_fast()) + fadeOut(AsterSpring.effects_fast())
+        shrinkVertically(AsterSpring.fast_spatial()) + fadeOut(AsterSpring.fast_effects())
     }
     val next = items.minByOrNull { it.send_at }
     AnimatedVisibility(visible = next != null, enter = enter, exit = exit, modifier = modifier) {

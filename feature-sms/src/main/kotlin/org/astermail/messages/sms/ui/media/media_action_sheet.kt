@@ -106,8 +106,8 @@ fun BoxScope.media_action_sheet(
     LaunchedEffect(info_open, info_key) { if (info_open && info_rows == null) info_rows = load_info() }
     AnimatedVisibility(
         visible = visible,
-        enter = if (reduce_motion) fadeIn(snap()) else fadeIn(AsterSpring.effects_default()),
-        exit = if (reduce_motion) fadeOut(snap()) else fadeOut(AsterSpring.effects_fast()),
+        enter = if (reduce_motion) fadeIn(snap()) else fadeIn(AsterSpring.effects()),
+        exit = if (reduce_motion) fadeOut(snap()) else fadeOut(AsterSpring.fast_effects()),
         modifier = Modifier.matchParentSize(),
     ) {
         Box(
@@ -125,8 +125,8 @@ fun BoxScope.media_action_sheet(
     }
     AnimatedVisibility(
         visible = visible,
-        enter = if (reduce_motion) fadeIn(snap()) else slideInVertically(AsterSpring.spatial_default()) { it / 2 } + fadeIn(AsterSpring.effects_default()),
-        exit = if (reduce_motion) fadeOut(snap()) else slideOutVertically(AsterSpring.spatial_fast()) { it / 2 } + fadeOut(AsterSpring.effects_fast()),
+        enter = if (reduce_motion) fadeIn(snap()) else slideInVertically(AsterSpring.spatial()) { it / 2 } + fadeIn(AsterSpring.effects()),
+        exit = if (reduce_motion) fadeOut(snap()) else slideOutVertically(AsterSpring.fast_spatial()) { it / 2 } + fadeOut(AsterSpring.fast_effects()),
         modifier = Modifier.align(Alignment.BottomCenter),
     ) {
         Column(
@@ -148,8 +148,8 @@ fun BoxScope.media_action_sheet(
             sheet_row(TablerIcons.InfoCircle, resources.getString(R.string.media_action_info)) { info_open = !info_open }
             AnimatedVisibility(
                 visible = info_open,
-                enter = if (reduce_motion) fadeIn(snap()) else expandVertically(AsterSpring.spatial_default()) + fadeIn(AsterSpring.effects_default()),
-                exit = if (reduce_motion) fadeOut(snap()) else shrinkVertically(AsterSpring.spatial_fast()) + fadeOut(AsterSpring.effects_fast()),
+                enter = if (reduce_motion) fadeIn(snap()) else expandVertically(AsterSpring.spatial()) + fadeIn(AsterSpring.effects()),
+                exit = if (reduce_motion) fadeOut(snap()) else shrinkVertically(AsterSpring.fast_spatial()) + fadeOut(AsterSpring.fast_effects()),
             ) {
                 Column(
                     modifier = Modifier

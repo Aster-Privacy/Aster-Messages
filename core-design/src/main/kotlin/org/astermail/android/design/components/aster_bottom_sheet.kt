@@ -60,7 +60,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.astermail.android.design.AsterMaterial
 import org.astermail.android.design.AsterSpring
+import org.astermail.android.design.aster_elevation
 import org.astermail.android.design.aster_reduce_motion
+import org.astermail.android.design.aster_shadow
 import org.astermail.android.design.aster_sheet_container_color
 
 private val sheet_shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
@@ -69,7 +71,6 @@ private val sheet_icon_size = 24.dp
 private val sheet_icon_gap = 16.dp
 private val sheet_horizontal_padding = 24.dp
 private val sheet_title_bottom = 8.dp
-private const val sheet_scrim_alpha = 0.32f
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -86,13 +87,13 @@ fun AsterBottomSheet(
     val appearance = remember_host_bar_appearance()
     ModalBottomSheet(
         onDismissRequest = on_dismiss,
-        modifier = modifier,
+        modifier = modifier.aster_shadow(aster_elevation.floating, sheet_shape),
         sheetState = state,
         shape = sheet_shape,
         containerColor = aster_sheet_container_color(colors),
         contentColor = colors.text_primary,
         tonalElevation = 0.dp,
-        scrimColor = Color.Black.copy(alpha = sheet_scrim_alpha),
+        scrimColor = Color.Transparent,
         dragHandle = { AsterDragHandle() },
         contentWindowInsets = { BottomSheetDefaults.windowInsets },
         properties = ModalBottomSheetProperties(
@@ -152,7 +153,7 @@ fun AsterSheetRow(
     val pressed by interaction.collectIsPressedAsState()
     val pressed_fill = animateColorAsState(
         targetValue = if (pressed && enabled) colors.dropdown_hover else colors.dropdown_hover.copy(alpha = 0f),
-        animationSpec = if (reduce_motion) snap() else AsterSpring.effects_fast(),
+        animationSpec = if (reduce_motion) snap() else AsterSpring.fast_effects(),
         label = "sheet_row_pressed",
     )
     val tint = when {
