@@ -357,7 +357,7 @@ class BrandLogoRepository(
         dir.mkdirs()
         val temp = File(dir, file.name + ".tmp")
         FileOutputStream(temp).use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
-        temp.renameTo(file)
+        temp.renameTo(file) || run { temp.delete(); false }
     } catch (e: IOException) {
         false
     } catch (e: RuntimeException) {

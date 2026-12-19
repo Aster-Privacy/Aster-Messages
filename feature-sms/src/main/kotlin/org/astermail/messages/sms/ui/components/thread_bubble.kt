@@ -101,7 +101,6 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalResources
@@ -1118,7 +1117,6 @@ fun thread_jump_to_bottom(
 ) {
     val colors = local_aster_colors.current
     val reduce_motion = aster_reduce_motion()
-    val context = LocalContext.current
     val resources = LocalResources.current
     val locale = LocalConfiguration.current.locales[0]
     val overflow_label = resources.getString(R.string.thread_unseen_overflow)

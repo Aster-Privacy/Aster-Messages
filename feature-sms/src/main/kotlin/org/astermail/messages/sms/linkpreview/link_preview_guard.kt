@@ -89,15 +89,15 @@ object link_preview_guard {
         if (first_ten_zero && b[10].toInt() == 0 && b[11].toInt() == 0) return true
         val b0 = u(b[0])
         val b1 = u(b[1])
-        if (b0 and 0xFE == 0xFC) return true
-        if (b0 == 0xFE && b1 and 0xC0 == 0x80) return true
-        if (b0 == 0xFE && b1 and 0xC0 == 0xC0) return true
+        if ((b0 and 0xFE) == 0xFC) return true
+        if (b0 == 0xFE && (b1 and 0xC0) == 0x80) return true
+        if (b0 == 0xFE && (b1 and 0xC0) == 0xC0) return true
         if (b0 == 0xFF) return true
         if (b0 == 0x00 && b1 == 0x64 && u(b[2]) == 0xFF && u(b[3]) == 0x9B) return is_blocked_ipv4(b.copyOfRange(12, 16))
         if (b0 == 0x20 && b1 == 0x02) return is_blocked_ipv4(b.copyOfRange(2, 6))
         if (b0 == 0x20 && b1 == 0x01 && b[2].toInt() == 0 && b[3].toInt() == 0) return true
         if (b0 == 0x20 && b1 == 0x01 && u(b[2]) == 0x0D && u(b[3]) == 0xB8) return true
-        if (b0 and 0xE0 != 0x20) return true
+        if ((b0 and 0xE0) != 0x20) return true
         return false
     }
 }

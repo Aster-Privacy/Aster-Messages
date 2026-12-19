@@ -234,7 +234,6 @@ fun RoleRequestScreen(
 @Composable
 fun RoleRequestPanel(graph: SmsGraph, state: RoleState, modifier: Modifier = Modifier) {
     val colors = local_aster_colors.current
-    val context = LocalContext.current
     val resources = LocalResources.current
     val request_permissions = rememberPermissionRequester(graph)
     val reduce_motion = aster_reduce_motion()

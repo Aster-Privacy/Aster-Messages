@@ -65,7 +65,7 @@ object SmsDeliveryAggregate {
             status == Telephony.Sms.STATUS_COMPLETE -> {
                 val bit = 1L shl index.coerceIn(0, max_tracked_parts - 1)
                 val next = base.copy(done_mask = base.done_mask or bit)
-                if (next.done_mask and full_mask(safe_count) == full_mask(safe_count)) {
+                if ((next.done_mask and full_mask(safe_count)) == full_mask(safe_count)) {
                     Decision.write(Telephony.Sms.STATUS_COMPLETE, null)
                 } else {
                     Decision.track(next)

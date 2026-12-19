@@ -34,7 +34,7 @@ fun strip_gif_metadata(bytes: ByteArray): ByteArray? {
     val out = ByteArrayOutputStream(bytes.size)
     var at = 13
     val packed = bytes[10].toInt() and 0xFF
-    if (packed and 0x80 != 0) at += 3 * (1 shl ((packed and 0x07) + 1))
+    if ((packed and 0x80) != 0) at += 3 * (1 shl ((packed and 0x07) + 1))
     if (at > bytes.size) return null
     out.write(bytes, 0, at)
     while (at < bytes.size) {
@@ -54,7 +54,7 @@ fun strip_gif_metadata(bytes: ByteArray): ByteArray? {
                 if (at + 10 > bytes.size) return null
                 val local = bytes[at + 9].toInt() and 0xFF
                 var data = at + 10
-                if (local and 0x80 != 0) data += 3 * (1 shl ((local and 0x07) + 1))
+                if ((local and 0x80) != 0) data += 3 * (1 shl ((local and 0x07) + 1))
                 if (data + 1 > bytes.size) return null
                 val end = skip_sub_blocks(bytes, data + 1) ?: return null
                 out.write(bytes, at, end - at)

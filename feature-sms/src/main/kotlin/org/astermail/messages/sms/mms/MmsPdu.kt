@@ -249,7 +249,7 @@ class PduReader(private val bytes: ByteArray, start: Int = 0) {
             val b = read_byte()
             value = (value shl 7) or (b and 0x7F).toLong()
             count++
-            if (b and 0x80 == 0) return value
+            if ((b and 0x80) == 0) return value
             if (count > 5) throw PduFormatException("uintvar too long")
         }
     }

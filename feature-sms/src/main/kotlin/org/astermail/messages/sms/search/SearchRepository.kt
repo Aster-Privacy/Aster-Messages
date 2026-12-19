@@ -280,7 +280,7 @@ class SearchRepository(
             var total = 0
             val entries = snapshot.entries
             for (i in entries.indices) {
-                if (i and cancel_mask == 0) ensureActive()
+                if ((i and cancel_mask) == 0) ensureActive()
                 val entry = entries[i]
                 if (bit != 0 && !entry.has(bit)) continue
                 if (allowed != null && entry.thread_id !in allowed) continue

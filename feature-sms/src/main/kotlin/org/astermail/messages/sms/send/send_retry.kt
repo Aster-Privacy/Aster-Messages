@@ -142,7 +142,7 @@ class RetryLedger(private val store: RetryLedgerStore, private val clock: () -> 
     @Synchronized
     fun plan(message_id: Long, error_code: Int): Long? {
         val now = clock()
-        store.prune(now - 2 * RetryPolicy.max_age_ms)
+        store.prune(now - (2 * RetryPolicy.max_age_ms))
         val entry = store.read(message_id) ?: RetryEntry(0, now)
         if (!RetryPolicy.should_auto_retry(error_code, entry.attempts, now - entry.first_failed_at)) return null
         store.write(message_id, entry.copy(attempts = entry.attempts + 1))
