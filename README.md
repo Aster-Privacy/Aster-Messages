@@ -1,6 +1,9 @@
-<img width="200" alt="Aster" src="https://raw.githubusercontent.com/Aster-Privacy/.github/main/profile/aster_logo.png" />
-
-# Aster Messages
+<p align="left">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/aster_messages_logo_dark.png">
+    <img alt="Aster Messages" src="assets/aster_messages_logo_light.png" width="320">
+  </picture>
+</p>
 
 Aster Messages is a free, open source SMS and MMS app for Android. It has no ads, analytics, or tracking, and it never uploads your messages anywhere.
 
