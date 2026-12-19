@@ -137,10 +137,24 @@ fun format_for_display(address: String): String {
             "(${digits.substring(0, 3)}) ${digits.substring(3, 6)}-${digits.substring(6)}"
         !normalized.startsWith("+") && digits.length == 11 && digits.startsWith("1") ->
             "+1 (${digits.substring(1, 4)}) ${digits.substring(4, 7)}-${digits.substring(7)}"
-        normalized.startsWith("+") && digits.length > 6 ->
-            "+" + digits.chunked(3).joinToString(" ")
+        normalized.startsWith("+") && digits.length > 6 -> international_display(digits)
         else -> normalized
     }
+}
+
+@Volatile
+private var display_formatter: ((String) -> String?)? = null
+
+fun install_display_formatter(formatter: ((String) -> String?)?) {
+    display_formatter = formatter
+}
+
+private fun international_display(digits: String): String {
+    val e164 = "+$digits"
+    val platform = display_formatter?.let { format -> runCatching { format(e164) }.getOrNull() }?.trim()
+    if (platform != null && platform.startsWith("+") && platform.filter { it.isDigit() } == digits) return platform
+    val code = calling_codes_prefixing(digits).maxByOrNull { it.length }
+    return if (code != null && digits.length > code.length) "+$code ${digits.drop(code.length)}" else e164
 }
 
 @Volatile

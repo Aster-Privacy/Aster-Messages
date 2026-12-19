@@ -153,6 +153,26 @@ class PhoneNumbersTest {
     }
 
     @Test
+    fun display_keeps_country_code_together_for_international_numbers() {
+        install_display_formatter(null)
+        assertEquals("+44 7700900123", format_for_display("+447700900123"))
+        assertEquals("+353 871234567", format_for_display("+353871234567"))
+        assertEquals("+49 15112345678", format_for_display("+4915112345678"))
+        assertEquals("+999123456789", format_for_display("+999123456789"))
+    }
+
+    @Test
+    fun display_uses_platform_grouping_when_digits_match() {
+        try {
+            install_display_formatter { if (it == "+447700900123") "+44 7700 900123" else "+1 000" }
+            assertEquals("+44 7700 900123", format_for_display("+447700900123"))
+            assertEquals("+49 15112345678", format_for_display("+4915112345678"))
+        } finally {
+            install_display_formatter(null)
+        }
+    }
+
+    @Test
     fun alphanumeric_sender_detection() {
         assertTrue(is_alphanumeric_sender("AMAZON"))
         assertTrue(is_alphanumeric_sender("Verizon Alert"))
