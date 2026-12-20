@@ -48,6 +48,15 @@ class MessageStatusTest {
     )
 
     @Test
+    fun pending_satellite_send_waits_for_the_network_result() {
+        val pending = message(MessageBox.outbox, 10 * 60_000L).copy(satellite_pending = true)
+        assertEquals(bubble_status.sending, message_status(pending, now))
+        assertEquals(bubble_status.failed, message_status(pending.copy(box = MessageBox.failed), now))
+        assertEquals(bubble_status.sent, message_status(pending.copy(box = MessageBox.sent), now))
+        assertEquals(bubble_status.failed, message_status(pending.copy(satellite_pending = false), now))
+    }
+
+    @Test
     fun fresh_outbox_message_is_sending() {
         assertEquals(bubble_status.sending, message_status(message(MessageBox.outbox, 10_000L), now))
     }

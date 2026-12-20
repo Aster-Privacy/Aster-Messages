@@ -40,6 +40,11 @@ android {
     }
     buildFeatures { compose = true }
 
+    packaging {
+        resources.merges += "/META-INF/LICENSE.md"
+        resources.merges += "/META-INF/LICENSE-notice.md"
+    }
+
     testOptions {
         unitTests.isReturnDefaultValues = true
     }

@@ -54,6 +54,7 @@ data class Message(
     val locked: Boolean = false,
     val needs_download: Boolean = false,
     val starred: Boolean = false,
+    val satellite_pending: Boolean = false,
 ) {
     val is_outgoing: Boolean
         get() = box == MessageBox.sent || box == MessageBox.outbox || box == MessageBox.failed || box == MessageBox.queued
