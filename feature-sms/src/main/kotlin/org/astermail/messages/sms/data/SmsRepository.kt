@@ -61,6 +61,26 @@ class SmsRepository(
     val local_state: LocalThreadState = LocalThreadState(context),
 ) : pending_delete_target {
     private val resolver get() = context.contentResolver
+    private val satellite_sends by lazy { context.getSharedPreferences("satellite_sends", Context.MODE_PRIVATE) }
+
+    fun record_satellite_send(id: Long) {
+        val now = System.currentTimeMillis()
+        val editor = satellite_sends.edit()
+        satellite_sends.all.forEach { (key, time) ->
+            if (time !is Long || now - time > 24 * 60 * 60_000L) editor.remove(key)
+        }
+        editor.putLong(id.toString(), now).apply()
+    }
+
+    fun clear_satellite_send(id: Long) {
+        if (satellite_sends.contains(id.toString())) satellite_sends.edit().remove(id.toString()).apply()
+    }
+
+    fun satellite_start(id: Long): Long = satellite_sends.getLong(id.toString(), 0L)
+
+    private fun satellite_pending(id: Long, date: Long): Boolean =
+        is_pending_satellite_send(date, satellite_start(id), System.currentTimeMillis())
+
     private val canonical_cache = ConcurrentHashMap<Long, String>()
     private val rcs_members_cache = ConcurrentHashMap<Long, RcsMembersEntry>()
     private val snippet_cache = ConcurrentHashMap<Long, SnippetEntry>()
@@ -706,6 +726,7 @@ class SmsRepository(
             is_mms = false,
             error_code = cursor.getInt(10),
             locked = cursor.getInt(11) == 1,
+            satellite_pending = type == Telephony.Sms.MESSAGE_TYPE_OUTBOX && satellite_pending(cursor.getLong(0), cursor.getLong(4)),
         )
     }
 
@@ -1110,9 +1131,10 @@ class SmsRepository(
             put(Telephony.Sms.ERROR_CODE, error_code)
             if (type == Telephony.Sms.MESSAGE_TYPE_SENT) put(Telephony.Sms.DATE_SENT, System.currentTimeMillis())
         }
-        write("sms type update", 0) {
+        val changed = write("sms type update", 0) {
             resolver.update(ContentUris.withAppendedId(Telephony.Sms.CONTENT_URI, id), values, only_if_type?.let { "${Telephony.Sms.TYPE}=$it" }, null)
         }
+        if (changed > 0 && type != Telephony.Sms.MESSAGE_TYPE_OUTBOX) clear_satellite_send(id)
     }
 
     fun update_sms_status(id: Long, status: Int) {
@@ -1145,6 +1167,7 @@ class SmsRepository(
                     sub_id = cursor.getInt(9),
                     is_mms = false,
                     error_code = cursor.getInt(10),
+                    satellite_pending = type == Telephony.Sms.MESSAGE_TYPE_OUTBOX && satellite_pending(id, cursor.getLong(4)),
                 )
             }
         }
@@ -1154,8 +1177,11 @@ class SmsRepository(
     fun stuck_outbox_ids(older_than_ms: Long): List<Long> {
         val out = ArrayList<Long>()
         val cutoff = System.currentTimeMillis() - older_than_ms
-        query(Telephony.Sms.CONTENT_URI, arrayOf(Telephony.Sms._ID), "${Telephony.Sms.TYPE}=${Telephony.Sms.MESSAGE_TYPE_OUTBOX} AND ${Telephony.Sms.DATE}<?", arrayOf(cutoff.toString()), null) { cursor ->
-            while (cursor.moveToNext()) out.add(cursor.getLong(0))
+        query(Telephony.Sms.CONTENT_URI, arrayOf(Telephony.Sms._ID, Telephony.Sms.DATE), "${Telephony.Sms.TYPE}=${Telephony.Sms.MESSAGE_TYPE_OUTBOX} AND ${Telephony.Sms.DATE}<?", arrayOf(cutoff.toString()), null) { cursor ->
+            while (cursor.moveToNext()) {
+                val id = cursor.getLong(0)
+                if (!satellite_pending(id, cursor.getLong(1))) out.add(id)
+            }
         }
         return out
     }
@@ -1262,6 +1288,11 @@ class SmsRepository(
     }
 
     companion object {
+        internal const val satellite_wait_ms = 30 * 60_000L
+
+        internal fun is_pending_satellite_send(date: Long, started: Long, now: Long): Boolean =
+            started > 0L && date in 1..started && started - date < satellite_wait_ms && now - started in 0 until satellite_wait_ms
+
         const val unknown_sender_address = "\u02BCUNKNOWN_SENDER!\u02BC"
         private const val no_stamp = -1L
         private const val rcs_member_scan_rows = 8

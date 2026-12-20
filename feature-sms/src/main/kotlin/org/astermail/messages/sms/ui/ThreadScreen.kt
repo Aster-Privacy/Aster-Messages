@@ -133,6 +133,8 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -343,6 +345,8 @@ import org.astermail.messages.sms.settings.ParityPrefs
 import org.astermail.android.design.feedback.AsterOpenThread
 import org.astermail.android.design.feedback.AsterScrollFeedbackGuard
 import org.astermail.messages.sms.send.SmsSender
+import org.astermail.messages.sms.send.SatelliteSmsState
+import org.astermail.messages.sms.send.observe_satellite_sms
 import org.astermail.messages.sms.send.send_pipeline
 import org.astermail.messages.sms.ui.components.copy_needs_notice
 import org.astermail.messages.sms.ui.components.copy_sensitive
@@ -2069,6 +2073,28 @@ fun ThreadScreen(
                         on_focus = { subject_focused = it },
                     )
                 }
+                val composing_mms = attachments.isNotEmpty() || (show_subject && subject.isNotBlank()) ||
+                    (settings.group_mms && recipient_count > 1) || long_text_as_mms
+                androidx.compose.runtime.key(vm, picked_sub_id, resolved_thread, prefs?.sub_id, settings.default_sub_id, role.ready) {
+                    val satellite by remember(context) {
+                        observe_satellite_sms(context.applicationContext) { vm.sending_sub_id(resolved_thread) }
+                    }.collectAsStateWithLifecycle(initialValue = SatelliteSmsState.unknown)
+                    val guidance = when {
+                        satellite == SatelliteSmsState.unknown -> null
+                        composing_mms -> R.string.satellite_mms_notice
+                        satellite == SatelliteSmsState.restricted -> R.string.satellite_sms_restricted
+                        else -> R.string.satellite_sms_notice
+                    }
+                    if (guidance != null) {
+                        Text(
+                            text = resources.getString(guidance),
+                            color = if (painted) tones.on_pill else colors.text_secondary,
+                            fontSize = 13.sp,
+                            modifier = Modifier.padding(horizontal = AsterSpacing.lg, vertical = AsterSpacing.xs)
+                                .semantics { liveRegion = LiveRegionMode.Polite },
+                        )
+                    }
+                }
                 thread_composer(
                     draft = draft,
                     on_draft_change = vm::update_draft,
@@ -2106,7 +2132,7 @@ fun ThreadScreen(
                             emoji_open = false
                         }
                     },
-                    segments_label = if (character_counter_on && draft.isNotEmpty() && attachments.isEmpty() && !(show_subject && subject.isNotBlank()) && !(settings.group_mms && recipient_count > 1) && !long_text_as_mms && (segments.segments > 1 || segments.remaining_in_segment <= 20)) resources.getString(R.string.thread_segments, segments.remaining_in_segment, segments.segments) else null,
+                    segments_label = if (character_counter_on && draft.isNotEmpty() && !composing_mms && (segments.segments > 1 || segments.remaining_in_segment <= 20)) resources.getString(R.string.thread_segments, segments.remaining_in_segment, segments.segments) else null,
                     plus_open = show_attach,
                     attachments = if (attachments.isNotEmpty()) {
                         {

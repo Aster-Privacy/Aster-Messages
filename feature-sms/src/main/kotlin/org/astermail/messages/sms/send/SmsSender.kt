@@ -148,6 +148,12 @@ class SmsSender(
             repository.update_sms_type(message_id, Telephony.Sms.MESSAGE_TYPE_FAILED, error_code_generic)
             return
         }
+        if (satellite_sms_state(context, sub_id) == SatelliteSmsState.available) {
+            repository.record_satellite_send(message_id)
+            SatelliteTimeoutWorker.schedule(context, message_id)
+        } else {
+            repository.clear_satellite_send(message_id)
+        }
         val count = parts.size
         val sent_intents = ArrayList<PendingIntent>(count)
         val delivered_intents = ArrayList<PendingIntent>(count)

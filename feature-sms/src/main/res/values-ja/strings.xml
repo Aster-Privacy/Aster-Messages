@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="satellite_sms_notice">衛星に接続しています。SMS の送信に通常より時間がかかる場合があります。</string>
+    <string name="satellite_sms_restricted">通信事業者がこのアプリでの衛星経由の SMS 送信を制限している可能性があります。</string>
+    <string name="satellite_mms_notice">衛星経由では MMS を利用できない場合があります。1 人に短い SMS を送信してみてください。</string>
     <string name="ui_delete_conversation_failed">この会話を削除できませんでした。もう一度お試しください。</string>
     <string name="report_spam_no_sender">報告できる受信メッセージがないため、誰もブロックされませんでした。</string>
     <plurals name="details_block_group_title">

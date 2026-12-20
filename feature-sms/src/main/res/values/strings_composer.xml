@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="satellite_sms_notice">Connected by satellite. Texts may take longer to send.</string>
+    <string name="satellite_sms_restricted">Your carrier may limit satellite texting in this app.</string>
+    <string name="satellite_mms_notice">MMS may be unavailable over satellite. Try a short text to one person.</string>
     <string name="composer_voice_slide_cancel">Slide to cancel</string>
     <string name="composer_voice_delete">Delete recording</string>
     <string name="composer_voice_stop">Stop recording</string>

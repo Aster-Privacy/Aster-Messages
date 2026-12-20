@@ -24,6 +24,7 @@ package org.astermail.messages.sms.send
 import android.content.Context
 import android.content.SharedPreferences
 import android.provider.Settings
+import android.provider.Telephony
 import android.telephony.ServiceState
 import android.telephony.SubscriptionManager
 import android.telephony.TelephonyManager
@@ -36,6 +37,7 @@ import androidx.work.WorkerParameters
 import androidx.work.workDataOf
 import org.astermail.android.design.feedback.AsterFeedback
 import org.astermail.messages.sms.SmsGraph
+import org.astermail.messages.sms.data.SmsRepository
 import org.astermail.messages.sms.model.MessageBox
 import org.astermail.messages.sms.util.SafeLog
 import java.util.concurrent.ConcurrentHashMap
@@ -47,7 +49,7 @@ object RetryPolicy {
     const val base_delay_ms = 30_000L
     const val max_delay_ms = 30 * 60_000L
     const val max_age_ms = 6 * 60 * 60_000L
-    const val max_service_waits = 24
+    const val max_service_waits = 38
 
     fun max_attempts(error_code: Int): Int = when (error_code) {
         SmsSender.error_code_radio_off, SmsSender.error_code_no_service -> max_attempts_no_service
@@ -160,17 +162,26 @@ class RetryLedger(private val store: RetryLedgerStore, private val clock: () -> 
 }
 
 object ServiceAvailability {
+    internal fun can_send(airplane: Boolean, satellite: SatelliteSmsState, state: Int?): Boolean? = when {
+        airplane || state == ServiceState.STATE_POWER_OFF || state == ServiceState.STATE_EMERGENCY_ONLY -> false
+        satellite == SatelliteSmsState.available -> true
+        satellite == SatelliteSmsState.restricted -> false
+        state == ServiceState.STATE_IN_SERVICE -> true
+        state == ServiceState.STATE_OUT_OF_SERVICE -> false
+        else -> null
+    }
+
     fun check(context: Context, sub_id: Int): Boolean? {
-        if (airplane_mode(context)) return false
+        val airplane = airplane_mode(context)
+        if (airplane) return false
         return try {
             val base = context.getSystemService(TelephonyManager::class.java) ?: return null
             val resolved = if (sub_id >= 0) sub_id else SubscriptionManager.getDefaultSmsSubscriptionId()
             val manager = if (resolved >= 0) base.createForSubscriptionId(resolved) else base
-            when (manager.serviceState?.state) {
-                ServiceState.STATE_IN_SERVICE -> true
-                ServiceState.STATE_OUT_OF_SERVICE, ServiceState.STATE_POWER_OFF, ServiceState.STATE_EMERGENCY_ONLY -> false
-                else -> null
-            }
+            val state = if (android.os.Build.VERSION.SDK_INT >= 33) {
+                manager.getServiceState(TelephonyManager.INCLUDE_LOCATION_DATA_NONE)
+            } else manager.serviceState
+            can_send(airplane, satellite_sms_state(context, resolved, state), state?.state)
         } catch (e: SecurityException) {
             SafeLog.w("service state denied", e)
             null
@@ -209,7 +220,7 @@ object SendRetry {
         val request = OneTimeWorkRequestBuilder<SendRetryWorker>()
             .setInputData(workDataOf(SendRetryWorker.key_message_id to message_id))
             .setInitialDelay(delay, TimeUnit.MILLISECONDS)
-            .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, RetryPolicy.base_delay_ms, TimeUnit.MILLISECONDS)
+            .setBackoffCriteria(BackoffPolicy.LINEAR, RetryPolicy.base_delay_ms, TimeUnit.MILLISECONDS)
             .addTag(work_tag)
             .build()
         return try {
@@ -242,6 +253,39 @@ object SendRetry {
     }
 
     const val work_tag = "sms_auto_retry"
+}
+
+class SatelliteTimeoutWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
+    override suspend fun doWork(): Result {
+        val id = inputData.getLong(key_id, -1L)
+        if (id <= 0) return Result.failure()
+        val graph = SmsGraph.from(applicationContext)
+        if (!graph.sender.is_default_sms_app()) return Result.success()
+        val started = graph.repository.satellite_start(id)
+        if (started <= 0L) return Result.success()
+        val message = graph.repository.message_by_id(id) ?: return Result.success()
+        if (message.box != MessageBox.outbox || message.date > started) return Result.success()
+        if (message.satellite_pending) return Result.retry()
+        graph.repository.update_sms_type(id, Telephony.Sms.MESSAGE_TYPE_FAILED, SmsSender.error_code_timeout, Telephony.Sms.MESSAGE_TYPE_OUTBOX)
+        graph.conversations.refresh()
+        return Result.success()
+    }
+
+    companion object {
+        private const val key_id = "message_id"
+
+        fun schedule(context: Context, id: Long) {
+            try {
+                val request = OneTimeWorkRequestBuilder<SatelliteTimeoutWorker>()
+                    .setInputData(workDataOf(key_id to id))
+                    .setInitialDelay(SmsRepository.satellite_wait_ms, TimeUnit.MILLISECONDS)
+                    .build()
+                WorkManager.getInstance(context).enqueueUniqueWork("satellite_timeout_$id", ExistingWorkPolicy.REPLACE, request)
+            } catch (e: IllegalStateException) {
+                SafeLog.w("satellite timeout unavailable", e)
+            }
+        }
+    }
 }
 
 class SendRetryWorker(

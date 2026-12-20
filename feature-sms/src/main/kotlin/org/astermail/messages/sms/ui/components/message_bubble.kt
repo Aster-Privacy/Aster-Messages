@@ -33,6 +33,7 @@ private const val stale_send_ms = 5 * 60 * 1000L
 fun message_status(message: Message, now: Long = System.currentTimeMillis()): bubble_status = when {
     !message.is_outgoing -> bubble_status.none
     message.box == MessageBox.failed || message.delivery == DeliveryState.failed -> bubble_status.failed
+    message.box == MessageBox.outbox && message.satellite_pending -> bubble_status.sending
     (message.box == MessageBox.outbox || message.box == MessageBox.queued) && message.date > 0L && now - message.date > stale_send_ms -> bubble_status.failed
     message.box == MessageBox.outbox || message.box == MessageBox.queued -> bubble_status.sending
     message.delivery == DeliveryState.delivered -> bubble_status.delivered
