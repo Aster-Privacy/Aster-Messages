@@ -48,7 +48,11 @@ val has_release_signing = release_store_file?.isFile == true &&
 
 android {
     namespace = "org.astermail.messages"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 2
+        }
+    }
     ndkVersion = "27.2.12479018"
 
     defaultConfig {

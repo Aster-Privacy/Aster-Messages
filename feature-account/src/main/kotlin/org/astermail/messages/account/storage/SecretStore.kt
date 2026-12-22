@@ -71,7 +71,7 @@ class SecretStore(context: Context) {
         }
     }
 
-    fun put(name: String, value: String?) = synchronized(lock) {
+    fun put(name: String, value: String?): Unit = synchronized(lock) {
         if (value == null) {
             prefs.edit().remove(name).apply()
             return
