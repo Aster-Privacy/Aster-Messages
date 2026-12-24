@@ -396,7 +396,8 @@ class BackupManager(
     }
 
     private inner class ImportSink {
-        private val existing = existing_keys()
+        private val mms_filter = MmsImportFilter()
+        private val existing = existing_keys(mms_filter)
         private val now = System.currentTimeMillis()
         private var imported = 0
         private var skipped = 0
@@ -420,7 +421,7 @@ class BackupManager(
                 .filter { it.address != insert_address_token }
             val key_address = primary_address(mms.msg_box, stored_addrs).ifEmpty { mms.address }
             val key = BackupKeys.mms_key(key_address, mms.date / 1000L * 1000L, mms.text)
-            if (mms.m_type == mms_type_notification || !existing.add(key)) {
+            if (mms.m_type == mms_type_notification || !mms_filter.accept(key, mms)) {
                 skipped++
                 return
             }
@@ -450,7 +451,7 @@ class BackupManager(
         }
     }
 
-    private fun existing_keys(): HashSet<String> {
+    private fun existing_keys(mms_filter: MmsImportFilter): HashSet<String> {
         val keys = HashSet<String>()
         repository.query(Telephony.Sms.CONTENT_URI, arrayOf(Telephony.Sms.ADDRESS, Telephony.Sms.DATE, Telephony.Sms.BODY), null, null, null) { cursor ->
             while (cursor.moveToNext()) {
@@ -470,7 +471,7 @@ class BackupManager(
                 val id = cursor.getLong(0)
                 val address = primary_address(cursor.getInt(2), read_addrs(id))
                 val text = texts[id]?.joinToString(" ").orEmpty()
-                keys.add(BackupKeys.mms_key(address, cursor.getLong(1) * 1000L, text))
+                mms_filter.note_existing(BackupKeys.mms_key(address, cursor.getLong(1) * 1000L, text))
             }
         }
         return keys
