@@ -18,4 +18,5 @@
     <string name="mms_failure_network_error_conversation">Network error. Tap to try again. Error code %1$s</string>
     <string name="mms_failure_open_mobile_network_settings">Mobile network settings</string>
     <string name="mms_failure_open_apn_settings">Access point settings</string>
+    <string name="mms_failure_sim">SIM: %1$s</string>
 </resources>

@@ -107,6 +107,30 @@ class MmsDownloadPolicyTest {
     }
 
     @Test
+    fun errors_that_need_the_user_first_do_not_retry() {
+        listOf(
+            SmsManager.MMS_ERROR_INVALID_APN,
+            SmsManager.MMS_ERROR_CONFIGURATION_ERROR,
+            SmsManager.MMS_ERROR_INVALID_SUBSCRIPTION_ID,
+            SmsManager.MMS_ERROR_INACTIVE_SUBSCRIPTION,
+            SmsManager.MMS_ERROR_DATA_DISABLED,
+            SmsManager.MMS_ERROR_MMS_DISABLED_BY_CARRIER,
+        ).forEach { assertFalse("result $it", MmsDownloadFailures.platform(it, 0).auto_retry) }
+    }
+
+    @Test
+    fun temporary_network_errors_still_retry() {
+        listOf(
+            SmsManager.MMS_ERROR_UNSPECIFIED,
+            SmsManager.MMS_ERROR_UNABLE_CONNECT_MMS,
+            SmsManager.MMS_ERROR_HTTP_FAILURE,
+            SmsManager.MMS_ERROR_IO_ERROR,
+            SmsManager.MMS_ERROR_RETRY,
+            SmsManager.MMS_ERROR_NO_DATA_NETWORK,
+        ).forEach { assertTrue("result $it", MmsDownloadFailures.platform(it, 0).auto_retry) }
+    }
+
+    @Test
     fun repeated_notification_retries_only_a_failed_placeholder() {
         val waiting = MmsPduConstants.message_type_notification_ind
         assertTrue(should_retry_failed_duplicate(waiting, downloading = false, failed = true))

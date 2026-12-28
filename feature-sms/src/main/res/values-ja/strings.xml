@@ -16,4 +16,8 @@
     <plurals name="thread_recipient_count">
         <item quantity="other">受信者 %1$d 人</item>
     </plurals>
+    <string name="thread_today">今日</string>
+    <string name="thread_yesterday">昨日</string>
+    <string name="thread_reply_unsupported">この送信元には返信できません。</string>
+    <string name="thread_compose_hint">テキスト メッセージ</string>
 </resources>

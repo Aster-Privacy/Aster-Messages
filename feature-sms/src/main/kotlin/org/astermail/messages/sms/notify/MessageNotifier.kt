@@ -34,7 +34,6 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.provider.ContactsContract
-import android.provider.Settings
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.Person
@@ -49,6 +48,7 @@ import org.astermail.messages.sms.data.SmsRepository
 import org.astermail.messages.sms.model.Message
 import org.astermail.messages.sms.model.MessageBox
 import org.astermail.messages.sms.mms.MmsSettingsShortcut
+import org.astermail.messages.sms.mms.intents
 import org.astermail.messages.sms.receiver.NotificationActionReceiver
 import org.astermail.messages.sms.settings.AppSettings
 import org.astermail.messages.sms.settings.LocalPrefs
@@ -831,8 +831,7 @@ class MessageNotifier(
     }
 
     private fun settings_action(thread_id: Long, shortcut: MmsSettingsShortcut): NotificationCompat.Action? {
-        val intent = listOf(shortcut.action, Settings.ACTION_WIRELESS_SETTINGS)
-            .map { Intent(it).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) }
+        val intent = shortcut.intents()
             .firstOrNull { it.resolveActivity(context.packageManager) != null }
             ?: return null
         val request = NotificationPrivacy.request_code(thread_id, NotificationPrivacy.slot_settings)

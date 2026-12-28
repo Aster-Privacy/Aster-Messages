@@ -168,7 +168,9 @@ class MmsInboundHandler(
         if (MmsInboundFilter.is_blocked(SmsGraph.from(context).blocks, message.address, null)) return@withContext
         if (MmsInboundFilter.is_marked_spam(context, message.address)) return@withContext
         val reason = mms_failure_reason(failure.code)
-        notifier.notify_incoming(message.copy(body = context.getString(reason.notification_text)), settings_shortcut = reason.settings_shortcut())
+        val sim_name = mms_failure_sim_name(message.sub_id, SmsGraph.from(context).sims.active_sims())
+        val body = context.with_mms_sim_name(context.getString(reason.notification_text), sim_name)
+        notifier.notify_incoming(message.copy(body = body), settings_shortcut = reason.settings_shortcut())
     }
 
     fun mark_not_downloading(message_id: Long) {
