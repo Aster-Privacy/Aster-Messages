@@ -1,0 +1,9 @@
+What's new:
+
+- Hide phone numbers for people in your contacts, under Settings > Privacy.
+
+Fixed:
+
+- When a picture message can't download, you now see the whole reason, with a link to the setting that needs attention.
+- Picture message errors show which SIM is affected on phones with two SIMs.
+- More of the conversation screen appears in Japanese.
