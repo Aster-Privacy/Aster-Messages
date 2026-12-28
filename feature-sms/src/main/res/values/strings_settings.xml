@@ -108,4 +108,9 @@
     <string name="settings_color_show_less">Show less</string>
     <string name="settings_section_display">Display</string>
     <string name="settings_conversations_and_sending">Conversations and sending</string>
+    <string name="settings_section_contacts">Contacts</string>
+    <string name="settings_hide_contact_numbers">Hide contact numbers</string>
+    <string name="settings_hide_contact_numbers_body">Show only the name for people in your contacts.</string>
+    <string name="hidden_number_fallback">Number</string>
+    <string name="hidden_number_ending">%1$s ending in %2$s</string>
 </resources>

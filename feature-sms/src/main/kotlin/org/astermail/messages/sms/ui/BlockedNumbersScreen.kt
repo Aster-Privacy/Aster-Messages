@@ -97,6 +97,8 @@ import org.astermail.messages.sms.R
 import org.astermail.messages.sms.SmsGraph
 import org.astermail.messages.sms.contacts.device_country_iso
 import org.astermail.messages.sms.contacts.has_contacts_permission
+import org.astermail.messages.sms.contacts.local_hide_contact_numbers
+import org.astermail.messages.sms.contacts.shown_label
 import org.astermail.messages.sms.model.Contact
 import org.astermail.messages.sms.settings.ParityPrefs
 import org.astermail.messages.sms.spam.BlockPatterns
@@ -167,6 +169,7 @@ fun BlockedNumbersScreen(
     val context = LocalContext.current
     val resources = LocalResources.current
     val scope = rememberCoroutineScope()
+    val hide_numbers = local_hide_contact_numbers.current
     val undo = remember_spam_undo_state()
     RoleRefreshOnResume(graph)
     val blocked_flow = remember(graph) { graph.blocks.flow() }
@@ -200,7 +203,8 @@ fun BlockedNumbersScreen(
     fun unblock(entry: BlockedAddress) {
         scope.launch {
             if (graph.blocks.unblock(entry.address) == 0) return@launch
-            undo.push(resources.getString(R.string.spam_unblocked_notice, format_for_display(entry.address))) {
+            val shown = shown_label(graph.contacts, entry.address, hide_numbers)
+            undo.push(resources.getString(R.string.spam_unblocked_notice, shown)) {
                 graph.blocks.block(entry.address, entry.reason)
             }
         }
@@ -681,7 +685,7 @@ private fun blocked_row(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            if (name != null) {
+            if (name != null && !local_hide_contact_numbers.current) {
                 Text(
                     text = number,
                     color = colors.text_tertiary,

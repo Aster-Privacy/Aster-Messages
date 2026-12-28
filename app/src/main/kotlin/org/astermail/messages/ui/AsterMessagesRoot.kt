@@ -73,6 +73,7 @@ import org.astermail.android.design.dynamic_color_supported
 import org.astermail.android.design.apply_system_bars
 import org.astermail.android.design.aster_reduce_motion
 import org.astermail.android.design.local_aster_colors
+import org.astermail.messages.sms.contacts.local_hide_contact_numbers
 import org.astermail.messages.sync_app_night_mode
 import org.astermail.messages.account.AccountGraph
 import org.astermail.messages.account.AccountState
@@ -285,7 +286,10 @@ fun AsterMessagesRoot(
         LaunchedEffect(account) {
             composer_voice_hold.hidden_by_lock = { account.lock.enabled.value && account.lock.locked.value }
         }
-        CompositionLocalProvider(local_contact_photo_cache provides graph.photo_cache) {
+        CompositionLocalProvider(
+            local_contact_photo_cache provides graph.photo_cache,
+            local_hide_contact_numbers provides (loaded_settings?.hide_contact_numbers == true),
+        ) {
         Box(Modifier.fillMaxSize().background(colors.bg_primary)) {
             if (loaded_settings != null) LockGate(account.lock) {
             NavHost(

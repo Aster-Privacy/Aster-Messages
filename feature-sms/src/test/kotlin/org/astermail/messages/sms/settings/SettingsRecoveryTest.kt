@@ -56,6 +56,7 @@ class SettingsRecoveryTest {
         assertEquals(false, recovered[show_previews])
         assertEquals(false, recovered[auto_download_mms])
         assertEquals(false, recovered[auto_download_mms_mobile])
+        assertEquals(true, recovered[booleanPreferencesKey("hide_contact_numbers")])
 
         store.edit { it[send_on_enter] = true }
         assertEquals(true, store.data.first()[send_on_enter])

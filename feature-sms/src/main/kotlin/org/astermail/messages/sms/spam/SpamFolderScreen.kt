@@ -90,6 +90,8 @@ import org.astermail.android.design.components.DialogConfirmStyle
 import org.astermail.android.design.local_aster_colors
 import org.astermail.messages.sms.R
 import org.astermail.messages.sms.SmsGraph
+import org.astermail.messages.sms.contacts.local_hide_contact_numbers
+import org.astermail.messages.sms.contacts.shown_label
 import org.astermail.messages.sms.model.Conversation
 import org.astermail.messages.sms.settings.LocalPrefs
 import org.astermail.messages.sms.ui.RoleRefreshOnResume
@@ -110,7 +112,6 @@ import org.astermail.messages.sms.ui.components.settings_slice
 import org.astermail.messages.sms.ui.components.settings_trailing_text
 import org.astermail.messages.sms.ui.components.shift_lightness
 import org.astermail.messages.sms.ui.components.swipe_action_row
-import org.astermail.messages.sms.util.format_for_display
 
 private const val open_guard_ms = 600L
 private const val phase_fade_in_ms = 150
@@ -139,6 +140,7 @@ fun SpamFolderScreen(
     on_open_thread: (Long) -> Unit,
     on_open_blocked: () -> Unit,
 ) {
+    val hide_numbers = local_hide_contact_numbers.current
     RoleRefreshOnResume(graph)
     val colors = local_aster_colors.current
     val context = LocalContext.current
@@ -267,12 +269,12 @@ fun SpamFolderScreen(
         val targets = ids.mapNotNull { lookup[it] }.filter { it.blocked }
         if (targets.isEmpty()) return
         val addresses = targets.flatMap { it.recipients }.filter { it.isNotBlank() }.distinct()
-        val message = if (addresses.size == 1) {
-            resources.getString(R.string.spam_unblocked_notice, format_for_display(addresses.first()))
-        } else {
-            resources.getQuantityString(R.plurals.spam_unblocked_many, addresses.size, addresses.size)
-        }
         graph.scope.launch {
+            val message = if (addresses.size == 1) {
+                resources.getString(R.string.spam_unblocked_notice, shown_label(graph.contacts, addresses.first(), hide_numbers))
+            } else {
+                resources.getQuantityString(R.plurals.spam_unblocked_many, addresses.size, addresses.size)
+            }
             val blocked_before = graph.blocks.flow().first().filter { entry ->
                 addresses.any { graph.blocks.matches(entry.address, it) }
             }

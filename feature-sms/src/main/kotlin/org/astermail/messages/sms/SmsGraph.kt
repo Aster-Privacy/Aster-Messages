@@ -190,7 +190,7 @@ class SmsGraph(
     val outgoing = OutgoingDispatcher(settings, sender, mms_sender)
     val spam = SpamReporter(sender, blocks)
     val scheduled = ScheduledSendManager(app_context, local_db.scheduled_messages(), sender, repository, settings, conversations)
-    val search = SearchRepository(repository, contacts, { thread_prefs.custom_titles_blocking() }, { tabs.flagged_thread_ids() })
+    val search = SearchRepository(repository, contacts, { thread_prefs.custom_titles_blocking() }, { tabs.flagged_thread_ids() }, { settings.state.first().hide_contact_numbers })
     val recent_searches = RecentSearches(app_context)
     val backup = BackupManager(app_context, repository, contacts, role)
     val recycle_bin = RecycleBin(app_context, repository, contacts, role) { conversations.refresh() }.also { repository.delete_capture = it }

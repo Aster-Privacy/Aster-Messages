@@ -28,6 +28,9 @@ import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.zIndex
 import androidx.compose.ui.draw.clipToBounds
 import compose.icons.tablericons.ChevronLeft
+import org.astermail.messages.sms.contacts.hides_number
+import org.astermail.messages.sms.contacts.local_hide_contact_numbers
+import org.astermail.messages.sms.contacts.remember_number_hidden
 import org.astermail.messages.sms.ui.components.select_all_enabled
 import org.astermail.messages.sms.ui.components.select_all_follow
 import org.astermail.messages.sms.ui.components.select_all_start
@@ -413,6 +416,7 @@ fun ThreadScreen(
 ) {
     val colors = local_aster_colors.current
     val context = LocalContext.current
+    val hide_numbers = local_hide_contact_numbers.current
     val resources = LocalResources.current
     val reduce_motion = aster_reduce_motion()
     val keyboard = LocalSoftwareKeyboardController.current
@@ -846,7 +850,10 @@ fun ThreadScreen(
         if (target.message.id < 0) return
         val name = when {
             target.is_outgoing -> resources.getString(R.string.notification_you)
-            recipients.size > 1 -> strip_bidi(target.message.address)
+            recipients.size > 1 -> {
+                val address = target.message.address
+                strip_bidi(graph.contacts.lookup(address)?.display_name?.takeIf { hides_number(hide_numbers, it) } ?: address)
+            }
             else -> strip_bidi(title.ifEmpty { recipient_input })
         }
         vm.set_reply_target(thread_reply_target(key, name, target.body.ifBlank { resources.getString(R.string.ui_attachment) }))
@@ -1035,8 +1042,9 @@ fun ThreadScreen(
     val header_title = remember(raw_header_title, header_number, header_title_is_number, resolved_thread) {
         if (resolved_thread > 0 && header_title_is_number && header_number != null) format_address(context, header_number) else raw_header_title
     }
-    val header_subtitle = remember(header_number, header_title_is_number, resolved_thread) {
-        if (header_number == null || resolved_thread <= 0 || header_number_digits.length < 3 || header_title_is_number) {
+    val header_number_hidden = remember_number_hidden(graph.contacts, header_number)
+    val header_subtitle = remember(header_number, header_title_is_number, resolved_thread, header_number_hidden) {
+        if (header_number == null || resolved_thread <= 0 || header_number_digits.length < 3 || header_title_is_number || header_number_hidden) {
             null
         } else {
             format_address(context, header_number)
@@ -1363,8 +1371,9 @@ fun ThreadScreen(
                                         aster_menu_divider()
                                         val sender_link = thread_link(0, sender.length, thread_link_kind.phone, sender)
                                         if (recipients.size > 1) {
+                                            val sender_hidden = remember_number_hidden(graph.contacts, sender)
                                             aster_menu_item(
-                                                label = resources.getString(R.string.thread_select_call_number, format_address(context, sender)),
+                                                label = if (sender_hidden) resources.getString(R.string.thread_call) else resources.getString(R.string.thread_select_call_number, format_address(context, sender)),
                                                 icon = TablerIcons.Phone,
                                                 on_click = {
                                                     finish_selection()

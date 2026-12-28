@@ -178,6 +178,9 @@ import org.astermail.android.design.components.AsterTopBar
 import org.astermail.android.design.components.remember_press_scale
 import org.astermail.android.design.mirror_in_rtl
 import org.astermail.messages.sms.R
+import org.astermail.messages.sms.contacts.hidden_number_label
+import org.astermail.messages.sms.contacts.local_hide_contact_numbers
+import org.astermail.messages.sms.contacts.remember_number_hidden
 import org.astermail.messages.sms.util.SafeLog
 import org.astermail.messages.sms.SmsGraph
 import org.astermail.messages.sms.contacts.format_address
@@ -574,9 +577,10 @@ fun NewConversationScreen(
                                         is new_row.thread -> {
                                             val address = row.item.recipients.firstOrNull().orEmpty()
                                             val formatted = remember(address) { format_address(context, address) }
+                                            val number_hidden = remember_number_hidden(graph.contacts, address)
                                             new_person_row(
                                                 title = row.item.title,
-                                                subtitle = formatted.takeIf { it.isNotBlank() && it != row.item.title && address != row.item.title },
+                                                subtitle = formatted.takeIf { !number_hidden && it.isNotBlank() && it != row.item.title && address != row.item.title },
                                                 avatar_title = row.item.title,
                                                 avatar_key = address,
                                                 photo_uri = row.item.photo_uri,
@@ -590,7 +594,11 @@ fun NewConversationScreen(
                                             val item = row.item
                                             val subtitle = if (item.numbers.size == 1) {
                                                 item.numbers[0].let { number ->
-                                                    if (number.label.isBlank()) number.display else stringResource(R.string.new_conversation_number_label, number.label, number.display)
+                                                    when {
+                                                        local_hide_contact_numbers.current -> number.label.takeIf { it.isNotBlank() }
+                                                        number.label.isBlank() -> number.display
+                                                        else -> stringResource(R.string.new_conversation_number_label, number.label, number.display)
+                                                    }
                                                 }
                                             } else {
                                                 resources.getQuantityString(R.plurals.new_conversation_numbers, item.numbers.size, item.numbers.size)
@@ -668,11 +676,13 @@ fun NewConversationScreen(
             title = contact.name,
             subtitle = stringResource(R.string.new_conversation_choose_number),
         ) {
+            val hide = local_hide_contact_numbers.current
+            val labels = contact.numbers.map { it.label }
             contact.numbers.forEach { number ->
                 AsterSheetRow(
-                    label = number.display,
+                    label = if (hide) hidden_number_label(resources, number.label, number.address, labels) else number.display,
                     icon = TablerIcons.Phone,
-                    subtitle = number.label,
+                    subtitle = number.label.takeUnless { hide },
                     on_click = {
                         if (picker_contact === contact) {
                             picker_contact = null
