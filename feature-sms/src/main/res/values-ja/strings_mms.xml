@@ -45,4 +45,5 @@
     </plurals>
     <string name="local_lock_screen_sub">スマートフォンのロック中にメッセージ通知に表示する内容を選択します。</string>
     <string name="local_lock_screen_system_note">スマートフォン側でロック画面に通知の内容をすべて表示する設定になっている場合は、メッセージの本文も表示されることがあります。非表示にするには、スマートフォンの通知設定を変更してください。</string>
+    <string name="mms_failure_sim">SIM: %1$s</string>
 </resources>

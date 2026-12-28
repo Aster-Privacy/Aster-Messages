@@ -280,6 +280,10 @@ import org.astermail.messages.sms.ui.components.verified_badge_gap
 import org.astermail.messages.sms.mms.MmsFiles
 import org.astermail.messages.sms.mms.MmsSender
 import org.astermail.messages.sms.mms.mms_failure_reason
+import org.astermail.messages.sms.mms.mms_failure_sim_name
+import org.astermail.messages.sms.mms.open
+import org.astermail.messages.sms.mms.settings_shortcut
+import org.astermail.messages.sms.mms.with_mms_sim_name
 import org.astermail.messages.sms.model.Attachment
 import org.astermail.messages.sms.model.Message
 import org.astermail.messages.sms.model.MessageBox
@@ -1729,6 +1733,7 @@ fun ThreadScreen(
                     itemsIndexed(reversed, key = { _, entry -> vm.display_key(entry.key) }, contentType = { _, entry -> if (entry.is_outgoing) "out" else "in" }) { index, item ->
                         val message = item.message
                         val shown_reactions = reaction_patches[item.key]?.badges ?: item.reactions
+                        val download_shortcut = download_failures[message.id]?.let { mms_failure_reason(it).settings_shortcut() }
                         val first_member = item.members.first()
                         val older = reversed.getOrNull(index + 1)?.message
                         val newer = reversed.getOrNull(index - 1)?.members?.first()
@@ -1886,8 +1891,10 @@ fun ThreadScreen(
                                 on_download = { if (role.is_default) vm.download(message) },
                                 download_failed = message.id in download_failures,
                                 download_label = download_failures[message.id]
-                                    ?.let { resources.getString(mms_failure_reason(it).conversation_text, it) }
+                                    ?.let { context.with_mms_sim_name(resources.getString(mms_failure_reason(it).conversation_text, it), mms_failure_sim_name(message.sub_id, sims)) }
                                     ?: resources.getString(R.string.mms_download),
+                                download_settings_label = download_shortcut?.let { resources.getString(it.label) },
+                                on_download_settings = { if (selection_mode) toggle_selected(item.key) else download_shortcut?.open(context) },
                                 downloading_label = resources.getString(R.string.mms_downloading),
                                 play_label = play_label,
                                 pause_label = pause_label,

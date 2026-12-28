@@ -171,6 +171,15 @@ object MmsDownloadFailures {
     private const val first_transient_status = 0xC0
     private const val first_permanent_status = 0xE0
 
+    private val user_action_results = setOf(
+        SmsManager.MMS_ERROR_INVALID_APN,
+        SmsManager.MMS_ERROR_CONFIGURATION_ERROR,
+        SmsManager.MMS_ERROR_INVALID_SUBSCRIPTION_ID,
+        SmsManager.MMS_ERROR_INACTIVE_SUBSCRIPTION,
+        SmsManager.MMS_ERROR_DATA_DISABLED,
+        SmsManager.MMS_ERROR_MMS_DISABLED_BY_CARRIER,
+    )
+
     val no_data = MmsDownloadFailure("E")
     val unreadable = MmsDownloadFailure("F")
     val storage = MmsDownloadFailure("S")
@@ -182,7 +191,7 @@ object MmsDownloadFailures {
         if (result_code == SmsManager.MMS_ERROR_HTTP_FAILURE && http_status > 0) {
             MmsDownloadFailure("H$http_status", auto_retry = http_status != http_not_found)
         } else {
-            MmsDownloadFailure("P$result_code")
+            MmsDownloadFailure("P$result_code", auto_retry = result_code !in user_action_results)
         }
 
     fun retrieve(status: Int): MmsDownloadFailure? =

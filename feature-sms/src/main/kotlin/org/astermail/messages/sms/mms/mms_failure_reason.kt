@@ -21,10 +21,15 @@
 
 package org.astermail.messages.sms.mms
 
+import android.content.ActivityNotFoundException
+import android.content.Context
+import android.content.Intent
 import android.provider.Settings
 import android.telephony.SmsManager
 import androidx.annotation.StringRes
 import org.astermail.messages.sms.R
+import org.astermail.messages.sms.sim.SimInfo
+import org.astermail.messages.sms.util.SafeLog
 
 enum class MmsFailureReason(
     @StringRes val notification_text: Int,
@@ -95,6 +100,28 @@ fun MmsFailureReason.settings_shortcut(): MmsSettingsShortcut? {
     val label = settings_label ?: return null
     return MmsSettingsShortcut(action, label)
 }
+
+fun MmsSettingsShortcut.intents(): List<Intent> =
+    listOf(action, Settings.ACTION_WIRELESS_SETTINGS).map { Intent(it).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) }
+
+fun MmsSettingsShortcut.open(context: Context) {
+    for (intent in intents()) {
+        try {
+            context.startActivity(intent)
+            return
+        } catch (e: ActivityNotFoundException) {
+            SafeLog.w("settings screen missing", e)
+        } catch (e: SecurityException) {
+            SafeLog.w("settings screen refused", e)
+        }
+    }
+}
+
+fun mms_failure_sim_name(sub_id: Int, sims: List<SimInfo>): String? =
+    if (sims.size < 2) null else sims.firstOrNull { it.sub_id == sub_id }?.display_name
+
+fun Context.with_mms_sim_name(text: String, sim_name: String?): String =
+    if (sim_name == null) text else text + "\n" + getString(R.string.mms_failure_sim, sim_name)
 
 private const val http_not_found = 404
 private const val http_gone = 410

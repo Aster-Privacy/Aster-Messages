@@ -121,6 +121,7 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
@@ -133,6 +134,7 @@ import compose.icons.tablericons.AlertCircle
 import compose.icons.tablericons.Copy
 import compose.icons.tablericons.Download
 import compose.icons.tablericons.Refresh
+import compose.icons.tablericons.Settings
 import java.text.NumberFormat
 import java.time.Instant
 import java.time.LocalDate
@@ -427,6 +429,8 @@ fun thread_message_row(
     download_label: String = "",
     downloading_label: String = "",
     download_failed: Boolean = false,
+    download_settings_label: String? = null,
+    on_download_settings: () -> Unit = {},
     play_label: String = "",
     pause_label: String = "",
     voice_label: String = "",
@@ -556,6 +560,9 @@ fun thread_message_row(
                 ) {
                     if (message.needs_download) {
                         download_row(text_color, downloading, download_failed, if (downloading) downloading_label else download_label, on_download)
+                        if (download_failed && !downloading && download_settings_label != null) {
+                            download_settings_row(text_color, download_settings_label, on_download_settings)
+                        }
                     }
                     if (voice_content != null) {
                         audio.forEach { attachment -> voice_content(attachment, bubble_color, text_color) }
@@ -1073,7 +1080,22 @@ private fun download_row(accent: Color, downloading: Boolean, failed: Boolean, l
             Icon(imageVector = icon, contentDescription = null, tint = accent, modifier = Modifier.size(18.dp))
         }
         Spacer(Modifier.width(8.dp))
-        Text(text = label, color = accent, fontSize = 14.sp, fontFamily = thread_font_family, fontWeight = FontWeight.Medium, maxLines = 3)
+        Text(text = label, color = accent, fontSize = 14.sp, fontFamily = thread_font_family, fontWeight = FontWeight.Medium)
+    }
+}
+
+@Composable
+private fun download_settings_row(accent: Color, label: String, on_click: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .clickable(role = Role.Button, onClick = on_click)
+            .defaultMinSize(minHeight = 48.dp)
+            .padding(horizontal = bubble_horizontal_padding, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(imageVector = TablerIcons.Settings, contentDescription = null, tint = accent, modifier = Modifier.size(18.dp))
+        Spacer(Modifier.width(8.dp))
+        Text(text = label, color = accent, fontSize = 14.sp, fontFamily = thread_font_family, fontWeight = FontWeight.SemiBold, textDecoration = TextDecoration.Underline)
     }
 }
 
