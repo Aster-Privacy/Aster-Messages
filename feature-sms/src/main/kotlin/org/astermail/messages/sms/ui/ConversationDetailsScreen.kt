@@ -140,7 +140,9 @@ import org.astermail.messages.sms.contacts.copy_to_clipboard
 import org.astermail.messages.sms.contacts.dial_intent
 import org.astermail.messages.sms.contacts.format_address
 import org.astermail.messages.sms.contacts.has_contacts_permission
+import org.astermail.messages.sms.contacts.hides_number
 import org.astermail.messages.sms.contacts.launch
+import org.astermail.messages.sms.contacts.local_hide_contact_numbers
 import org.astermail.messages.sms.contacts.lookup_contact
 import org.astermail.messages.sms.contacts.open_contact_intent
 import org.astermail.messages.sms.contacts.resolves
@@ -347,8 +349,9 @@ fun ConversationDetailsScreen(
             emptyList()
         }
     }
-    val members = remember(recipients, member_names, lookups) {
-        recipients.mapIndexed { index, recipient -> details_member_for(context, recipient, member_names.getOrNull(index), lookups.getOrNull(index)) }
+    val hide_numbers = local_hide_contact_numbers.current
+    val members = remember(recipients, member_names, lookups, hide_numbers) {
+        recipients.mapIndexed { index, recipient -> details_member_for(context, recipient, member_names.getOrNull(index), lookups.getOrNull(index), hide_numbers) }
     }
     val contact = if (single) lookups.firstOrNull() else null
     val formatted_address = remember(address) { if (address.isBlank()) "" else format_address(context, address) }
@@ -360,7 +363,7 @@ fun ConversationDetailsScreen(
     }
     val subtitle = when {
         is_group -> resources.getQuantityString(R.plurals.contact_group_members, recipients.size, recipients.size)
-        contact != null && formatted_address.isNotBlank() && formatted_address != contact.display_name -> formatted_address
+        contact != null && !hide_numbers && formatted_address.isNotBlank() && formatted_address != contact.display_name -> formatted_address
         else -> ""
     }
     val business = remember(raw_title, avatar_key) { is_business_sender(raw_title, avatar_key) }
@@ -653,7 +656,10 @@ fun ConversationDetailsScreen(
             title = resources.getQuantityString(R.plurals.details_block_group_title, targets.size, targets.size),
             message = resources.getString(
                 R.string.details_block_group_body,
-                targets.joinToString(", ", limit = details_block_max_names) { format_address(context, it).ifBlank { it } },
+                targets.joinToString(", ", limit = details_block_max_names) { target ->
+                    val shown = if (hide_numbers) members.getOrNull(recipients.indexOf(target))?.title else null
+                    shown ?: format_address(context, target).ifBlank { target }
+                },
             ),
             confirm_label = resources.getString(R.string.spam_block),
             cancel_label = resources.getString(R.string.action_cancel),
@@ -681,12 +687,12 @@ private fun toast(context: Context, text: String) {
     app_toast.show(context, text)
 }
 
-private fun details_member_for(context: Context, recipient: String, stored_name: String?, details: contact_details?): details_member {
+private fun details_member_for(context: Context, recipient: String, stored_name: String?, details: contact_details?, hide: Boolean): details_member {
     val formatted = format_address(context, recipient).ifBlank { recipient }
     val name = details?.display_name?.takeIf { it.isNotBlank() }
         ?: stored_name?.takeIf { it.isNotBlank() && !looks_like_number(it) && it != recipient }
     return if (name != null && name != formatted) {
-        details_member(recipient, name, formatted, details)
+        details_member(recipient, name, formatted.takeUnless { hides_number(hide, name) }, details)
     } else {
         details_member(recipient, formatted, null, details)
     }

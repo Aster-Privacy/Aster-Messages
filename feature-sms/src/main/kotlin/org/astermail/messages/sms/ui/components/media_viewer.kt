@@ -122,14 +122,19 @@ import compose.icons.tablericons.PlayerPlay
 import compose.icons.tablericons.Share
 import compose.icons.tablericons.X
 import kotlin.math.abs
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.astermail.android.design.AsterSpring
 import org.astermail.android.design.aster_reduce_motion
 import org.astermail.android.design.components.AsterEdgeToEdgeDialogWindow
 import org.astermail.android.design.components.aster_bar_appearance
 import org.astermail.messages.sms.R
+import org.astermail.messages.sms.contacts.hides_number
+import org.astermail.messages.sms.contacts.local_hide_contact_numbers
+import org.astermail.messages.sms.contacts.lookup_contact
 import org.astermail.messages.sms.model.Attachment
 import org.astermail.messages.sms.ui.media.copy_for_export
 import org.astermail.messages.sms.ui.media.copy_media
@@ -202,6 +207,7 @@ fun media_viewer(
     }
     val context = LocalContext.current
     val resources = LocalResources.current
+    val hide_numbers = local_hide_contact_numbers.current
     val density = LocalDensity.current
     val haptics = LocalHapticFeedback.current
     val scope = rememberCoroutineScope()
@@ -522,21 +528,24 @@ fun media_viewer(
                 reduce_motion = reduce_motion,
                 actions = sheet_actions,
                 info_key = media_page_key(current_item.attachment),
-                load_info = { media_info_rows(context, current_item) },
+                load_info = { media_info_rows(context, current_item, hide_numbers) },
                 on_close = { sheet_open = false },
             )
         }
     }
 }
 
-private suspend fun media_info_rows(context: Context, item: media_viewer_item): List<Pair<String, String>> {
+private suspend fun media_info_rows(context: Context, item: media_viewer_item, hide_numbers: Boolean): List<Pair<String, String>> {
     val details = read_media_details(context, item.attachment)
     val unknown = context.getString(R.string.media_info_unknown)
     return buildList {
         if (item.date_ms > 0L) {
             add(context.getString(R.string.media_info_date) to format_schedule_time(context, item.date_ms, show_year = true))
         }
-        item.sender?.takeIf { it.isNotBlank() }?.let { add(context.getString(R.string.media_info_from) to it) }
+        item.sender?.takeIf { it.isNotBlank() }?.let { sender ->
+            val saved_name = if (hide_numbers) withContext(Dispatchers.IO) { lookup_contact(context, sender)?.display_name } else null
+            add(context.getString(R.string.media_info_from) to (saved_name?.takeIf { hides_number(hide_numbers, it) } ?: sender))
+        }
         add(context.getString(R.string.media_info_size) to (details.size_bytes?.let { Formatter.formatShortFileSize(context, it) } ?: unknown))
         if (details.width > 0 && details.height > 0) {
             add(context.getString(R.string.media_info_dimensions) to context.getString(R.string.media_info_dimensions_value, details.width, details.height))

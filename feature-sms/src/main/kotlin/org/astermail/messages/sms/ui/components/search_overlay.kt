@@ -149,6 +149,7 @@ import org.astermail.android.design.components.aster_spinner_size
 import org.astermail.android.design.components.remember_press_scale
 import org.astermail.messages.sms.R
 import org.astermail.messages.sms.SmsGraph
+import org.astermail.messages.sms.contacts.local_hide_contact_numbers
 import org.astermail.messages.sms.search.ConversationHit
 import org.astermail.messages.sms.search.MessageHit
 import org.astermail.messages.sms.search.MessagePage
@@ -772,7 +773,7 @@ internal fun results_list(
 
     val digits = parsed.digits
     val number_row = on_open_address != null && digits != null && digits.length >= min_number_digits && filter == null &&
-        results.conversations.none { hit -> hit.subtitle_is_number && PhoneMatch.score(hit.subtitle, digits) >= PhoneMatch.local }
+        results.conversations.none { hit -> hit.matched_number?.let { PhoneMatch.score(it, digits) >= PhoneMatch.local } == true }
 
     if (!idle && results.messages_done && !results.has_results && !number_row) {
         Box(
@@ -1100,11 +1101,11 @@ private fun people_strip(people: List<PersonHit>, terms: List<String>, on_open: 
 }
 
 @Composable
-private fun person_cell(person: PersonHit, terms: List<String>, on_click: () -> Unit) {
+internal fun person_cell(person: PersonHit, terms: List<String>, on_click: () -> Unit) {
     val colors = AsterMaterial.colors
     val interaction = remember { MutableInteractionSource() }
     val name = remember(person.name, terms, colors) { highlight(person.name, terms, colors.search_highlight) }
-    val description = "${person.name}, ${person.display_number}"
+    val description = if (local_hide_contact_numbers.current) person.name else "${person.name}, ${person.display_number}"
     Column(
         modifier = Modifier
             .width(person_cell_width)

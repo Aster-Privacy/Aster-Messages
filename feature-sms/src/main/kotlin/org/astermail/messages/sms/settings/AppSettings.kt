@@ -76,6 +76,7 @@ data class AppSettingsState(
     val confirm_delete: Boolean = true,
     val confirm_swipe: Boolean = true,
     val keep_screen_on: Boolean = false,
+    val hide_contact_numbers: Boolean = false,
 ) {
     val bubble_text_scale: Float get() = bubble_text_size.scale
 
@@ -108,6 +109,7 @@ data class AppSettingsState(
             confirm_delete = true,
             confirm_swipe = true,
             keep_screen_on = false,
+            hide_contact_numbers = false,
         )
     }
 }
@@ -185,6 +187,7 @@ class AppSettings(private val context: Context) {
         val confirm_delete = booleanPreferencesKey("confirm_delete")
         val confirm_swipe = booleanPreferencesKey("confirm_swipe")
         val keep_screen_on = booleanPreferencesKey("keep_screen_on")
+        val hide_contact_numbers = booleanPreferencesKey("hide_contact_numbers")
     }
 
     companion object {
@@ -194,6 +197,7 @@ class AppSettings(private val context: Context) {
             Keys.auto_download_mms_mobile to false,
             Keys.link_previews to false,
             Keys.business_logos to false,
+            Keys.hide_contact_numbers to true,
         )
     }
 
@@ -222,6 +226,7 @@ class AppSettings(private val context: Context) {
             confirm_delete = prefs[Keys.confirm_delete] ?: d.confirm_delete,
             confirm_swipe = prefs[Keys.confirm_swipe] ?: d.confirm_swipe,
             keep_screen_on = prefs[Keys.keep_screen_on] ?: d.keep_screen_on,
+            hide_contact_numbers = prefs[Keys.hide_contact_numbers] ?: d.hide_contact_numbers,
         )
     }
 
@@ -239,6 +244,7 @@ class AppSettings(private val context: Context) {
     val link_previews: Flow<Boolean> = field { it.link_previews }
     val confirm_delete: Flow<Boolean> = field { it.confirm_delete }
     val keep_screen_on: Flow<Boolean> = field { it.keep_screen_on }
+    val hide_contact_numbers: Flow<Boolean> = field { it.hide_contact_numbers }
 
     suspend fun should_auto_download_mms(): Boolean {
         val caps = active_network_capabilities()
@@ -306,4 +312,5 @@ class AppSettings(private val context: Context) {
     suspend fun set_confirm_swipe(value: Boolean) = context.settings_store.edit { it[Keys.confirm_swipe] = value }
 
     suspend fun set_keep_screen_on(value: Boolean) = context.settings_store.edit { it[Keys.keep_screen_on] = value }
+    suspend fun set_hide_contact_numbers(value: Boolean) = context.settings_store.edit { it[Keys.hide_contact_numbers] = value }
 }

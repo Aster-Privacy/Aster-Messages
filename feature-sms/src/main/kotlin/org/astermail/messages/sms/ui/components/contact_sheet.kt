@@ -86,7 +86,9 @@ import org.astermail.messages.sms.contacts.copy_to_clipboard
 import org.astermail.messages.sms.contacts.dial_intent
 import org.astermail.messages.sms.contacts.format_address
 import org.astermail.messages.sms.contacts.has_contacts_permission
+import org.astermail.messages.sms.contacts.hides_number
 import org.astermail.messages.sms.contacts.launch
+import org.astermail.messages.sms.contacts.local_hide_contact_numbers
 import org.astermail.messages.sms.contacts.lookup_contact
 import org.astermail.messages.sms.contacts.open_contact_intent
 import org.astermail.messages.sms.contacts.resolves
@@ -150,8 +152,10 @@ fun contact_options_sheet(
             on_contacts_granted?.invoke()
         }
     }
+    var contact_resolved by remember(address, contacts_allowed) { mutableStateOf(false) }
     val contact by produceState<contact_details?>(initialValue = null, address, contacts_allowed) {
         value = if (single && contacts_allowed) withContext(Dispatchers.IO) { lookup_contact(context, address) } else null
+        contact_resolved = true
     }
     val members by produceState(initialValue = emptyList<contact_details?>(), recipients, contacts_allowed) {
         value = if (!single && contacts_allowed) {
@@ -164,8 +168,9 @@ fun contact_options_sheet(
     val can_open = remember(contact) { contact?.let { resolves(context, open_contact_intent(it)) } ?: false }
     val can_add = remember(address, single) { single && address.isNotBlank() && resolves(context, add_contact_intent(address)) }
     val formatted_address = remember(address) { format_address(context, address) }
-    val member_labels = remember(recipients, member_names, members) {
-        recipients.mapIndexed { index, recipient -> member_label(context, recipient, member_names.getOrNull(index), members.getOrNull(index)) }
+    val hide_numbers = local_hide_contact_numbers.current
+    val member_labels = remember(recipients, member_names, members, hide_numbers) {
+        recipients.mapIndexed { index, recipient -> member_label(context, recipient, member_names.getOrNull(index), members.getOrNull(index), hide_numbers) }
     }
     val display_name = when {
         !single && recipients.isNotEmpty() -> group_title(member_labels.map { it.title }, title)
@@ -176,6 +181,7 @@ fun contact_options_sheet(
     val display_photo = photo_uri ?: contact?.photo_uri
     val subtitle = when {
         !single -> resources.getQuantityString(R.plurals.contact_group_members, recipients.size, recipients.size)
+        hide_numbers && (!contact_resolved || contact != null) -> ""
         formatted_address.isNotBlank() && display_name != address && display_name != formatted_address -> formatted_address
         else -> ""
     }
@@ -302,11 +308,11 @@ fun contact_options_sheet(
 
 private class member_text(val title: String, val subtitle: String?)
 
-private fun member_label(context: Context, recipient: String, stored_name: String?, details: contact_details?): member_text {
+private fun member_label(context: Context, recipient: String, stored_name: String?, details: contact_details?, hide: Boolean): member_text {
     val formatted = format_address(context, recipient).ifBlank { recipient }
     val name = details?.display_name?.takeIf { it.isNotBlank() }
         ?: stored_name?.takeIf { it.isNotBlank() && !looks_like_phone_number(it) && it != recipient }
-    return if (name != null && name != formatted) member_text(name, formatted) else member_text(formatted, null)
+    return if (name != null && name != formatted) member_text(name, formatted.takeUnless { hides_number(hide, name) }) else member_text(formatted, null)
 }
 
 private fun group_title(labels: List<String>, fallback: String): String {

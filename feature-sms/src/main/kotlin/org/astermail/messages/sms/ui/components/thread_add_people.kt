@@ -113,6 +113,8 @@ import org.astermail.android.design.components.aster_spinner_size
 import org.astermail.messages.sms.R
 import org.astermail.messages.sms.contacts.format_address
 import org.astermail.messages.sms.contacts.has_contacts_permission
+import org.astermail.messages.sms.contacts.hidden_number_label
+import org.astermail.messages.sms.contacts.local_hide_contact_numbers
 import org.astermail.messages.sms.ui.contact_directory
 import org.astermail.messages.sms.ui.is_typed_address
 import org.astermail.messages.sms.ui.typed_address_value
@@ -178,12 +180,15 @@ private fun add_people_content(
     }
     val existing_keys = remember(existing) { existing.map(::add_people_key).toSet() }
     val added_keys = added_addresses.map(::add_people_key).toSet()
-    val candidates = remember(directory, query, allowed) {
+    val hide = local_hide_contact_numbers.current
+    val candidates = remember(directory, query, allowed, hide) {
         val needle = query.trim().lowercase(Locale.ROOT)
         val digits = query.filter { it.isDigit() }
         val list = directory.orEmpty().asSequence().flatMap { contact ->
+            val labels = contact.numbers.map { it.label }
             contact.numbers.asSequence().map { number ->
-                add_people_candidate(number.address, contact.name, number.display, contact.photo_uri)
+                val detail = if (hide) hidden_number_label(resources, number.label, number.address, labels) else number.display
+                add_people_candidate(number.address, contact.name, detail, contact.photo_uri)
             }
         }
         list.filter { candidate ->
@@ -369,7 +374,7 @@ private fun add_people_content(
                 }
                 people_row(
                     title = candidate.name,
-                    subtitle = candidate.detail,
+                    subtitle = candidate.detail.takeIf { it.isNotBlank() },
                     photo_uri = candidate.photo_uri,
                     avatar_key = candidate.address,
                     state = state,

@@ -30,6 +30,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.withContext
+import org.astermail.messages.sms.contacts.hides_number
 import org.astermail.messages.sms.data.ContactResolver
 import org.astermail.messages.sms.data.SmsRepository
 import org.astermail.messages.sms.model.Conversation
@@ -56,6 +57,7 @@ data class ConversationHit(
     val member_names: List<String>,
     val unread_count: Int,
     val flagged: Boolean = false,
+    val matched_number: String? = null,
 )
 
 @Immutable
@@ -105,6 +107,7 @@ class SearchRepository(
     private val contacts: ContactResolver,
     private val title_overrides: () -> Map<Long, String> = { emptyMap() },
     private val flagged_threads: suspend () -> Set<Long> = { emptySet() },
+    private val hide_numbers: suspend () -> Boolean = { false },
 ) {
     private val index = SearchIndex(repository)
     private val thread_lock = Any()
@@ -152,19 +155,20 @@ class SearchRepository(
     private fun avatar_key(conversation: Conversation): String =
         conversation.recipients.firstOrNull().orEmpty().ifEmpty { conversation.title }
 
-    internal fun conversation_hit(conversation: Conversation, query: SearchQuery?, flagged: Set<Long> = emptySet()): ConversationHit {
+    internal fun conversation_hit(conversation: Conversation, query: SearchQuery?, flagged: Set<Long> = emptySet(), hide: Boolean = false): ConversationHit {
         val title = strip_bidi(display_title(conversation))
         val number = query?.digits?.let { digits ->
             conversation.recipients.firstOrNull { PhoneMatch.score(it, digits) > 0 }
         }
         val shown = if (query != null && number != null && SearchRanking.name_score(title, query.terms) == 0) number else null
-        val show_number = shown != null
-        val subtitle = if (shown != null) format_for_display(shown) else strip_bidi(conversation.snippet).replace('\n', ' ')
+        val visible = shown?.takeUnless { hide && hides_number(hide, contacts.lookup(it)?.display_name) }
+        val subtitle = if (visible != null) format_for_display(visible) else strip_bidi(conversation.snippet).replace('\n', ' ')
         return ConversationHit(
             thread_id = conversation.thread_id,
             title = title,
             subtitle = subtitle,
-            subtitle_is_number = show_number,
+            subtitle_is_number = visible != null,
+            matched_number = shown,
             date = conversation.date,
             avatar_key = avatar_key(conversation),
             photo_uri = conversation.photo_uri,
@@ -203,7 +207,8 @@ class SearchRepository(
             }
             if (ranked.isEmpty()) return@withContext emptyList()
             val flagged = flagged_threads()
-            ranked.map { conversation_hit(it.first, query, flagged) }
+            val hide = hide_numbers()
+            ranked.map { conversation_hit(it.first, query, flagged, hide) }
         }
 
     private fun rank_conversations(pool: List<Conversation>, query: SearchQuery, now: Long, fuzzy: Boolean): List<Pair<Conversation, Double>> =

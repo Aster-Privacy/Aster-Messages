@@ -131,6 +131,7 @@ import compose.icons.tablericons.Contrast
 import compose.icons.tablericons.DeviceMobile
 import compose.icons.tablericons.ExternalLink
 import compose.icons.tablericons.Eye
+import compose.icons.tablericons.EyeOff
 import compose.icons.tablericons.FileCertificate
 import compose.icons.tablericons.FileExport
 import compose.icons.tablericons.FileImport
@@ -303,6 +304,7 @@ private val settings_index: List<settings_index_item> = listOf(
     settings_index_item(R.string.parity_blocked_words, settings_page.blocked_words, TablerIcons.MessageOff),
     settings_index_item(R.string.settings_business_logos, settings_page.privacy, TablerIcons.BuildingStore),
     settings_index_item(R.string.settings_link_previews, settings_page.privacy, TablerIcons.Link),
+    settings_index_item(R.string.settings_hide_contact_numbers, settings_page.privacy, TablerIcons.EyeOff),
     settings_index_item(R.string.settings_section_appearance, settings_page.appearance, TablerIcons.Palette),
     settings_index_item(R.string.settings_theme_mode, settings_page.appearance, TablerIcons.Sun),
     settings_index_item(R.string.settings_color_theme_section, settings_page.appearance, TablerIcons.Palette),
@@ -1230,6 +1232,20 @@ private fun settings_notifications(graph: SmsGraph, settings: AppSettingsState) 
 @Composable
 private fun settings_privacy(graph: SmsGraph, settings: AppSettingsState) {
     val scope = graph.scope
+    settings_section_label(stringResource(R.string.settings_section_contacts))
+    settings_panel(
+        rows = listOf<@Composable () -> Unit>(
+            {
+                settings_toggle_row(
+                    title = stringResource(R.string.settings_hide_contact_numbers),
+                    subtitle = stringResource(R.string.settings_hide_contact_numbers_body),
+                    icon = TablerIcons.EyeOff,
+                    checked = settings.hide_contact_numbers,
+                    on_checked_change = { scope.launch { graph.settings.set_hide_contact_numbers(it) } },
+                )
+            },
+        ),
+    )
     settings_section_label(stringResource(R.string.settings_section_businesses))
     settings_panel(
         rows = listOf<@Composable () -> Unit>(
