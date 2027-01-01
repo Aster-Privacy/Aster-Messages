@@ -63,6 +63,17 @@ class GuardCryptoTest {
     }
 
     @Test
+    fun device_fingerprint_matches_the_reference_vector() {
+        val value = GuardDigests.device_fingerprint(
+            ed25519_pk = ByteArray(32) { 1 },
+            mlkem_pk = ByteArray(1184) { 2 },
+            x25519_pk = ByteArray(32) { 3 },
+            action_pk = ByteArray(33) { 4 },
+        )
+        assertEquals("66ED 3B45 08A0 8B87 6C46", value)
+    }
+
+    @Test
     fun compress_p256_even_and_odd_y() {
         val px = ByteArray(32) { (it + 1).toByte() }
         val even = byteArrayOf(0x04) + px + ByteArray(32) { if (it == 31) 0x10 else 0x55 }

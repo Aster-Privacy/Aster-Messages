@@ -3,6 +3,8 @@
     <string name="account_guard_title">Approve this sign-in</string>
     <string name="account_guard_starting">Sending the approval request…</string>
     <string name="account_guard_waiting_subtitle">Your account uses Aster Guard. On a device you already approved, open Aster Mail and approve this sign-in. When it asks, choose this number:</string>
+    <string name="account_guard_device_fingerprint">Device fingerprint</string>
+    <string name="account_guard_device_fingerprint_hint">If your other device asks for the device fingerprint, enter this one.</string>
     <string name="account_guard_number_label">Matching number %1$d</string>
     <string name="account_guard_seconds_left">The request expires in %1$d:%2$02d.</string>
     <string name="account_guard_code_label">Code from your other device</string>
