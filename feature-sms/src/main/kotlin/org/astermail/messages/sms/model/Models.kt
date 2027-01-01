@@ -82,6 +82,7 @@ data class Conversation(
     val is_known_contact: Boolean = false,
     val blocked: Boolean = false,
     val attachment_type: String? = null,
+    val failed_count: Int = 0,
     val photo_uri: String? = null,
     val member_names: List<String> = emptyList(),
     val marked_unread: Boolean = false,

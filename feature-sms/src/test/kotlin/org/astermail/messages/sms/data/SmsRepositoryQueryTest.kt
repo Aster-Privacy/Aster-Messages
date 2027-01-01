@@ -26,6 +26,8 @@ import android.app.Application
 import android.provider.Telephony
 import io.mockk.every
 import io.mockk.mockk
+import org.astermail.messages.sms.mms.MmsStore
+import org.astermail.messages.sms.model.MessageBox
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -58,12 +60,21 @@ class SmsRepositoryQueryTest {
     private fun sms(id: Long, date: Long, type: Int = Telephony.Sms.MESSAGE_TYPE_INBOX, read: Int = 1) =
         provider.add("sms", "_id" to id, "thread_id" to 1L, "address" to "+15555550100", "body" to "hello $id", "date" to date, "type" to type, "read" to read)
 
-    private fun mms(id: Long, date: Long) =
-        provider.add("pdu", "_id" to id, "thread_id" to 1L, "date" to date / 1000L, "msg_box" to Telephony.Mms.MESSAGE_BOX_INBOX)
+    private fun mms(id: Long, date: Long, box: Int = Telephony.Mms.MESSAGE_BOX_INBOX, subject: String? = null) =
+        provider.add("pdu", "_id" to id, "thread_id" to 1L, "date" to date / 1000L, "msg_box" to box, "sub" to subject)
 
-    private fun thread(date: Long, snippet: String?) {
+    private fun mms_text(id: Long, text: String) =
+        provider.add("part", "_id" to id, "mid" to id, "ct" to "text/plain", "text" to text)
+
+    private fun assert_latest(snippet: String, box: MessageBox) {
+        val conversation = repository.conversations().single()
+        assertEquals(snippet, conversation.snippet)
+        assertEquals(box, conversation.last_box)
+    }
+
+    private fun thread(date: Long, snippet: String?, error: Int = 0) {
         provider.add("canonical_addresses", "_id" to 1L, "address" to "+15555550100")
-        provider.add("threads", "_id" to 1L, "date" to date, "message_count" to 1, "recipient_ids" to "1", "snippet" to snippet)
+        provider.add("threads", "_id" to 1L, "date" to date, "message_count" to 1, "recipient_ids" to "1", "snippet" to snippet, "error" to error)
     }
 
     private fun capture(sms_ids: List<Long>) = object : DeleteCapture {
@@ -169,5 +180,109 @@ class SmsRepositoryQueryTest {
         assertTrue(conversation.has_draft)
         assertEquals("hello 2", conversation.snippet)
         assertEquals("hello 2", repository.draft_for(1L))
+    }
+
+    @Test
+    fun a_message_sent_after_a_failed_one_is_the_preview() {
+        thread(base + 10_000L, "hello 1", error = 1)
+        sms(1L, base, Telephony.Sms.MESSAGE_TYPE_FAILED)
+        sms(2L, base + 10_000L, Telephony.Sms.MESSAGE_TYPE_SENT)
+        assert_latest("hello 2", MessageBox.sent)
+    }
+
+    @Test
+    fun a_message_received_after_a_failed_one_is_the_preview() {
+        thread(base + 10_000L, "hello 1", error = 1)
+        sms(1L, base, Telephony.Sms.MESSAGE_TYPE_FAILED)
+        sms(2L, base + 10_000L)
+        assert_latest("hello 2", MessageBox.inbox)
+    }
+
+    @Test
+    fun a_failed_newest_message_stays_failed() {
+        thread(base + 10_000L, "hello 2", error = 1)
+        sms(1L, base, Telephony.Sms.MESSAGE_TYPE_SENT)
+        sms(2L, base + 10_000L, Telephony.Sms.MESSAGE_TYPE_FAILED)
+        assert_latest("hello 2", MessageBox.failed)
+    }
+
+    @Test
+    fun the_preview_follows_the_newest_message_while_it_sends() {
+        thread(base + 10_000L, "hello 2", error = 1)
+        sms(1L, base, Telephony.Sms.MESSAGE_TYPE_FAILED)
+        sms(2L, base + 10_000L, Telephony.Sms.MESSAGE_TYPE_OUTBOX)
+        assert_latest("hello 2", MessageBox.outbox)
+        provider.db.execSQL("UPDATE sms SET type=${Telephony.Sms.MESSAGE_TYPE_SENT} WHERE _id=2")
+        assert_latest("hello 2", MessageBox.sent)
+    }
+
+    @Test
+    fun a_listed_message_that_fails_later_is_failed() {
+        thread(base + 10_000L, "hello 2", error = 1)
+        sms(1L, base, Telephony.Sms.MESSAGE_TYPE_FAILED)
+        sms(2L, base + 10_000L, Telephony.Sms.MESSAGE_TYPE_SENT)
+        assert_latest("hello 2", MessageBox.sent)
+        provider.db.execSQL("UPDATE sms SET type=${Telephony.Sms.MESSAGE_TYPE_FAILED} WHERE _id=2")
+        provider.db.execSQL("UPDATE threads SET error=2")
+        assert_latest("hello 2", MessageBox.failed)
+    }
+
+    @Test
+    fun an_mms_after_a_failed_message_is_the_preview() {
+        thread(base + 10_000L, "trip", error = 1)
+        sms(1L, base, Telephony.Sms.MESSAGE_TYPE_FAILED)
+        mms(5L, base + 10_000L, Telephony.Mms.MESSAGE_BOX_SENT)
+        mms_text(5L, "dinner at eight")
+        assert_latest("dinner at eight", MessageBox.sent)
+    }
+
+    @Test
+    fun a_message_after_a_failed_mms_is_the_preview() {
+        thread(base + 10_000L, "trip", error = 1)
+        mms(5L, base, MmsStore.box_failed, "trip")
+        mms_text(5L, "dinner at eight")
+        sms(1L, base + 10_000L, Telephony.Sms.MESSAGE_TYPE_SENT)
+        assert_latest("hello 1", MessageBox.sent)
+    }
+
+    @Test
+    fun a_failed_newest_mms_with_a_subject_is_failed() {
+        thread(base + 10_000L, "trip")
+        sms(1L, base)
+        mms(5L, base + 10_000L, MmsStore.box_failed, "trip")
+        assertEquals(MessageBox.failed, repository.conversations().single().last_box)
+    }
+
+    @Test
+    fun an_mms_that_fails_after_listing_is_failed() {
+        thread(base + 10_000L, null)
+        mms(5L, base + 10_000L, Telephony.Mms.MESSAGE_BOX_OUTBOX)
+        mms_text(5L, "dinner at eight")
+        assert_latest("dinner at eight", MessageBox.outbox)
+        provider.db.execSQL("UPDATE pdu SET msg_box=${MmsStore.box_failed} WHERE _id=5")
+        assert_latest("dinner at eight", MessageBox.failed)
+    }
+
+    @Test
+    fun a_failed_newest_mms_without_content_stays_failed() {
+        thread(base + 10_000L, null, error = 1)
+        sms(1L, base)
+        mms(5L, base + 10_000L, MmsStore.box_failed)
+        assertEquals(MessageBox.failed, repository.conversations().single().last_box)
+    }
+
+    @Test
+    fun previews_are_read_in_batches() {
+        for (id in 1L..40L) {
+            provider.add("canonical_addresses", "_id" to id, "address" to "+1555555${1000 + id}")
+            provider.add("threads", "_id" to id, "date" to base + 10_000L, "message_count" to 2, "recipient_ids" to "$id", "snippet" to "old", "error" to 1)
+            provider.add("sms", "_id" to id, "thread_id" to id, "body" to "old", "date" to base, "type" to Telephony.Sms.MESSAGE_TYPE_FAILED)
+            provider.add("sms", "_id" to id + 100L, "thread_id" to id, "body" to "new $id", "date" to base + 10_000L, "type" to Telephony.Sms.MESSAGE_TYPE_SENT)
+        }
+        provider.queries = 0
+        val list = repository.conversations()
+        assertEquals(40, list.size)
+        assertTrue(list.all { it.snippet == "new ${it.thread_id}" && it.last_box == MessageBox.sent })
+        assertTrue("queries ${provider.queries}", provider.queries < 15)
     }
 }
