@@ -4,6 +4,7 @@
     <string name="account_guard_starting">Sending the approval request…</string>
     <string name="account_guard_waiting_subtitle">To approve it, open Aster Mail on a device where Aster Guard is on, and then enter this number.</string>
     <string name="account_guard_device_fingerprint">Device fingerprint</string>
+    <string name="account_guard_copy_fingerprint">Copy device fingerprint</string>
     <string name="account_guard_number_label">Matching number %1$d</string>
     <string name="account_guard_seconds_left">Expires in %1$d:%2$02d</string>
     <string name="account_guard_code_action">Use a Guard code instead</string>

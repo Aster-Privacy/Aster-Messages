@@ -414,6 +414,7 @@ fun SignInScreen(
                 when {
                     domain_part == "astermail.org" || domain_part.endsWith(".astermail.org") -> "astermail.org"
                     domain_part == "aster.cx" || domain_part.endsWith(".aster.cx") -> "aster.cx"
+                    domain_part == "aster.me" || domain_part.endsWith(".aster.me") -> "aster.me"
                     else -> null
                 }
             } else {
@@ -516,20 +517,17 @@ private fun aster_variant_body(
         modifier = Modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        auth_title(title = stringResource(R.string.account_sign_in_title))
-
-        AsterExpandVisibility(visible = fields.error_message != null) {
-            var last_error by remember { mutableStateOf("") }
-            fields.error_message?.let { last_error = it }
-            Column(
-                modifier = Modifier.semantics {
-                    error(last_error)
-                    liveRegion = LiveRegionMode.Polite
-                },
-            ) {
-                error_banner(message = last_error)
-                Spacer(Modifier.height(AsterSpacing.lg))
-            }
+        Box(
+            modifier = Modifier.semantics {
+                liveRegion = LiveRegionMode.Polite
+                fields.error_message?.let { error(it) }
+            },
+        ) {
+            auth_title(
+                title = stringResource(R.string.account_sign_in_title),
+                subtitle = fields.error_message ?: stringResource(R.string.account_sign_in_credentials),
+                subtitle_is_error = fields.error_message != null,
+            )
         }
 
         AsterTextField(
@@ -545,15 +543,16 @@ private fun aster_variant_body(
             keyboard_actions = KeyboardActions(
                 onNext = { password_focus.requestFocus() },
             ),
+            trailing_icon = {
+                domain_picker(
+                    selected = fields.email_domain,
+                    options = sign_in_domains,
+                    enabled = !fields.is_loading,
+                    on_select = cb.on_domain_select,
+                )
+            },
             content_type = ContentType.Username,
             modifier = Modifier.focusRequester(email_focus),
-        )
-
-        Spacer(Modifier.height(AsterSpacing.md))
-
-        domain_toggle(
-            selected = fields.email_domain,
-            on_select = cb.on_domain_select,
         )
 
         Spacer(Modifier.height(AsterSpacing.lg))

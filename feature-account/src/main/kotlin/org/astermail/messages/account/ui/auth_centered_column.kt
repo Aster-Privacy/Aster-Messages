@@ -84,6 +84,7 @@ internal fun auth_centered_column(
 internal fun auth_title(
     title: String,
     subtitle: String? = null,
+    subtitle_is_error: Boolean = false,
     show_wordmark: Boolean = true,
 ) {
     val colors = AsterMaterial.colors
@@ -115,7 +116,7 @@ internal fun auth_title(
             Spacer(Modifier.height(AsterSpacing.sm))
             Text(
                 text = subtitle,
-                color = colors.text_secondary,
+                color = if (subtitle_is_error) colors.danger else colors.text_secondary,
                 fontSize = 15.sp,
                 lineHeight = 21.sp,
                 textAlign = TextAlign.Center,

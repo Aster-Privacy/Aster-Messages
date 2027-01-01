@@ -23,9 +23,14 @@
 package org.astermail.messages.account.ui
 
 import android.app.KeyguardManager
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Context
+import android.os.Build
+import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -35,11 +40,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -49,6 +55,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -332,6 +342,8 @@ private fun guard_number_tiles(number: Int) {
 
 @Composable
 private fun guard_device_fingerprint(value: String) {
+    val context = LocalContext.current
+    val haptic = LocalHapticFeedback.current
     val colors = AsterMaterial.colors
     Text(
         text = stringResource(R.string.account_guard_device_fingerprint),
@@ -341,16 +353,34 @@ private fun guard_device_fingerprint(value: String) {
         modifier = Modifier.fillMaxWidth(),
     )
     Spacer(Modifier.height(AsterSpacing.xs))
-    SelectionContainer {
-        Text(
-            text = value,
-            color = colors.text_primary,
-            fontSize = 16.sp,
-            fontFamily = FontFamily.Monospace,
-            textAlign = TextAlign.Center,
-            style = TextStyle(textDirection = TextDirection.Ltr),
-            modifier = Modifier.fillMaxWidth().testTag("guard_device_fingerprint"),
-        )
+    Text(
+        text = value,
+        color = colors.text_primary,
+        fontSize = 16.sp,
+        fontFamily = FontFamily.Monospace,
+        textAlign = TextAlign.Center,
+        style = TextStyle(textDirection = TextDirection.Ltr),
+        modifier = Modifier
+            .clip(RoundedCornerShape(8.dp))
+            .combinedClickable(
+                onClick = {},
+                onLongClickLabel = stringResource(R.string.account_guard_copy_fingerprint),
+                onLongClick = {
+                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                    copy_device_fingerprint(context, value)
+                },
+            )
+            .padding(horizontal = AsterSpacing.sm, vertical = AsterSpacing.xs)
+            .testTag("guard_device_fingerprint"),
+    )
+}
+
+private fun copy_device_fingerprint(context: Context, value: String) {
+    val clipboard = context.getSystemService(ClipboardManager::class.java) ?: return
+    val label = context.getString(R.string.account_guard_device_fingerprint)
+    if (runCatching { clipboard.setPrimaryClip(ClipData.newPlainText(label, value)) }.isFailure) return
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+        Toast.makeText(context, R.string.register_copied_to_clipboard, Toast.LENGTH_SHORT).show()
     }
 }
 
