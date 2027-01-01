@@ -99,8 +99,9 @@ import org.astermail.android.design.components.AsterTextField
 import org.astermail.messages.account.R
 import org.astermail.messages.account.ui.auth_centered_column
 import org.astermail.messages.account.ui.auth_title
-import org.astermail.messages.account.ui.domain_toggle
+import org.astermail.messages.account.ui.domain_picker
 import org.astermail.messages.account.ui.error_banner
+import org.astermail.messages.account.ui.register_domains
 import org.astermail.messages.account.ui.secure_screen
 import org.astermail.messages.sms.R as SmsR
 
@@ -204,14 +205,14 @@ internal fun register_username_step(
                     tint = colors.text_muted,
                 )
             },
+            trailing_icon = {
+                domain_picker(
+                    selected = email_domain,
+                    options = register_domains,
+                    on_select = on_domain_select,
+                )
+            },
             content_type = ContentType.NewUsername,
-        )
-
-        Spacer(Modifier.height(AsterSpacing.md))
-
-        domain_toggle(
-            selected = email_domain,
-            on_select = on_domain_select,
         )
 
         Spacer(Modifier.height(AsterSpacing.lg))
