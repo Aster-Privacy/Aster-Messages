@@ -70,7 +70,12 @@ sealed interface GuardRescueNotice {
 sealed interface GuardWaitState {
     data object idle : GuardWaitState
     data object starting : GuardWaitState
-    data class waiting(val number: Int, val seconds_left: Long, val notice: GuardWaitNotice? = null) : GuardWaitState
+    data class waiting(
+        val number: Int,
+        val seconds_left: Long,
+        val device_fingerprint: String,
+        val notice: GuardWaitNotice? = null,
+    ) : GuardWaitState
     data class retry(val retry_after_secs: Long) : GuardWaitState
     data class paused(val retry_after_secs: Long) : GuardWaitState
     data class error(val problem: GuardProblem) : GuardWaitState
@@ -103,6 +108,7 @@ class GuardSignInFlow(
     private var keys: GuardBoxKeys? = null
     private var action_alias: String? = null
     private var number: Int = 0
+    private var device_fingerprint: String = ""
     private var expires_at_ms: Long = 0
     private var begin_job: Job? = null
     private var poll_job: Job? = null
@@ -224,6 +230,12 @@ class GuardSignInFlow(
             val alias = deps.new_action_alias()
             action_alias = alias
             val action_pk = GuardDigests.compress_p256(deps.create_action_key(alias))
+            device_fingerprint = GuardDigests.device_fingerprint(
+                fresh.ed25519_pk,
+                fresh.mlkem_pk,
+                fresh.x25519_pk,
+                action_pk,
+            )
             val response = api.sign_in_begin(
                 c.guard_token,
                 GuardSignInBegin(
@@ -257,7 +269,7 @@ class GuardSignInFlow(
 
     private fun start_polling() {
         poll_job?.cancel()
-        state_flow.value = GuardWaitState.waiting(number, seconds_left())
+        state_flow.value = GuardWaitState.waiting(number, seconds_left(), device_fingerprint)
         poll_job = scope.launch {
             var elapsed = 0L
             while (true) {

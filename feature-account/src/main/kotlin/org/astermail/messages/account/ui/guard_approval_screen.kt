@@ -35,6 +35,7 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -43,15 +44,19 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.ViewModel
@@ -301,6 +306,34 @@ private fun guard_terminal(title: String, body: String, on_back_to_sign_in: () -
 }
 
 @Composable
+private fun guard_device_fingerprint(value: String) {
+    val colors = AsterMaterial.colors
+    Text(
+        text = stringResource(R.string.account_guard_device_fingerprint),
+        color = colors.text_primary,
+        fontSize = 14.sp,
+        fontWeight = FontWeight.Medium,
+    )
+    Spacer(Modifier.height(AsterSpacing.xs))
+    SelectionContainer {
+        Text(
+            text = value,
+            color = colors.text_primary,
+            fontSize = 15.sp,
+            fontFamily = FontFamily.Monospace,
+            style = TextStyle(textDirection = TextDirection.Ltr),
+            modifier = Modifier.fillMaxWidth().testTag("guard_device_fingerprint"),
+        )
+    }
+    Spacer(Modifier.height(AsterSpacing.xs))
+    Text(
+        text = stringResource(R.string.account_guard_device_fingerprint_hint),
+        color = colors.text_muted,
+        fontSize = 13.sp,
+    )
+}
+
+@Composable
 private fun guard_waiting(
     state: GuardWaitState.waiting,
     on_submit_code: (String) -> Unit,
@@ -330,6 +363,8 @@ private fun guard_waiting(
         color = colors.text_muted,
         fontSize = 13.sp,
     )
+    Spacer(Modifier.height(AsterSpacing.lg))
+    guard_device_fingerprint(state.device_fingerprint)
     val notice = when (val n = state.notice) {
         GuardWaitNotice.wrong_code -> stringResource(R.string.account_guard_wrong_code)
         is GuardWaitNotice.retry -> stringResource(R.string.account_guard_retry_after, n.retry_after_secs.toInt())

@@ -65,6 +65,8 @@ object GuardBase64 {
 
 object GuardDigests {
     private val number_label = "aster-guard-number-v1".toByteArray(Charsets.US_ASCII)
+    private val fingerprint_label = "aster-bridge-device-fingerprint-v1".toByteArray(Charsets.US_ASCII)
+    private const val FINGERPRINT_BYTES = 10
 
     const val NUMBER_MIN = 10
     const val NUMBER_MAX = 99
@@ -85,6 +87,21 @@ object GuardDigests {
         md.update(uuid_bytes(request_id))
         md.update(byteArrayOf(number.toByte()))
         return md.digest()
+    }
+
+    fun device_fingerprint(ed25519_pk: ByteArray, mlkem_pk: ByteArray, x25519_pk: ByteArray, action_pk: ByteArray): String {
+        val md = MessageDigest.getInstance("SHA-256")
+        md.update(fingerprint_label)
+        md.update(0)
+        for (key in listOf(ed25519_pk, mlkem_pk, x25519_pk, action_pk)) {
+            md.update(ByteBuffer.allocate(4).order(ByteOrder.BIG_ENDIAN).putInt(key.size).array())
+            md.update(key)
+        }
+        return md.digest()
+            .take(FINGERPRINT_BYTES)
+            .joinToString("") { "%02X".format(Locale.ROOT, it.toInt() and 0xff) }
+            .chunked(4)
+            .joinToString(" ")
     }
 
     fun compress_p256(uncompressed: ByteArray): ByteArray {

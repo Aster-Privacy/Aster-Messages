@@ -148,7 +148,9 @@ class GuardSignInFlowTest {
 
         h.flow.start(challenge)
         runCurrent()
-        assertEquals(GuardWaitState.waiting(42, 300), h.flow.state.value)
+        val waiting = h.flow.state.value as GuardWaitState.waiting
+        assertEquals(42, waiting.number)
+        assertEquals(300L, waiting.seconds_left)
 
         val begin = h.server.calls.single { it.path.endsWith("/sign-in/begin") }
         assertEquals("gt-1", begin.request.header("x-aster-guard-token"))
@@ -163,6 +165,10 @@ class GuardSignInFlowTest {
         val action_pk = GuardBase64.decode(device["action_pk"]!!.jsonPrimitive.content)
         assertEquals(33, action_pk.size)
         assertEquals(0x03.toByte(), action_pk[0])
+        assertEquals(
+            GuardDigests.device_fingerprint(keys.ed25519_pk, keys.mlkem_pk, keys.x25519_pk, action_pk),
+            waiting.device_fingerprint,
+        )
         assertEquals(2, body["envelope_versions"]!!.jsonArray.single().jsonPrimitive.int)
         assertArrayEquals(
             GuardDigests.number_hash(UUID.fromString(request_id), 42),
