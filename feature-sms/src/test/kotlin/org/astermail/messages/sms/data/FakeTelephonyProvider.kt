@@ -31,6 +31,7 @@ import org.robolectric.shadows.ShadowContentResolver
 class FakeTelephonyProvider : ContentProvider() {
     val db: SQLiteDatabase = SQLiteDatabase.create(null)
     val failing = HashSet<String>()
+    var queries = 0
     var on_insert: (Uri, ContentValues) -> Uri? = { _, _ -> null }
 
     init {
@@ -86,6 +87,7 @@ class FakeTelephonyProvider : ContentProvider() {
     override fun onCreate(): Boolean = true
 
     override fun query(uri: Uri, projection: Array<String>?, selection: String?, args: Array<String>?, sort: String?): Cursor? {
+        queries++
         val (table, row) = table_for(uri) ?: return null
         if (table in failing) return null
         return db.query(table, projection, where(row, selection), args, null, null, sort)

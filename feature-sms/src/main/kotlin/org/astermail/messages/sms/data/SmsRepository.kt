@@ -38,6 +38,7 @@ import org.astermail.messages.sms.R
 import org.astermail.messages.sms.local.LocalThreadState
 import org.astermail.messages.sms.mms.MmsPartContent
 import org.astermail.messages.sms.mms.MmsPduConstants
+import org.astermail.messages.sms.mms.MmsStore
 import org.astermail.messages.sms.mms.MmsText
 import org.astermail.messages.sms.model.Contact
 import org.astermail.messages.sms.model.Conversation
@@ -107,6 +108,8 @@ class SmsRepository(
     private class SnippetEntry(val stamp: String, val snippet: String, val attachment_type: String?, val box: MessageBox?, val blank_rows: Int = 0) {
         val is_empty: Boolean
             get() = snippet.isEmpty() && attachment_type == null && box == null
+        val is_settled: Boolean
+            get() = box != MessageBox.failed && box != MessageBox.outbox && box != MessageBox.queued
     }
 
     private class SnippetRow(val id: Long, val date_ms: Long, val box: Int, val message_type: Int, val subject: String?)
@@ -294,6 +297,7 @@ class SmsRepository(
                 val group = rcs_group || recipients.size > 1
                 val known = recipients.map { contacts.lookup(it) }
                 val draft = drafts.contains(thread_id)
+                val failed_count = if (col_error >= 0) cursor.getInt(col_error) else 0
                 val provider_snippet = cursor.getString(col_snippet).orEmpty()
                 out.add(
                     Conversation(
@@ -309,7 +313,8 @@ class SmsRepository(
                         is_group = group,
                         archived = col_archived >= 0 && cursor.getInt(col_archived) == 1,
                         has_draft = draft,
-                        last_box = if (col_error >= 0 && cursor.getInt(col_error) != 0) MessageBox.failed else MessageBox.inbox,
+                        last_box = if (failed_count != 0) MessageBox.failed else MessageBox.inbox,
+                        failed_count = failed_count,
                         is_known_contact = all_members_known(known.map { it != null }),
                         photo_uri = if (!group) known[0]?.photo_uri else null,
                         member_names = if (group) recipients.mapIndexed { i, r -> known[i]?.display_name ?: display_address(r) } else emptyList(),
@@ -320,7 +325,7 @@ class SmsRepository(
             }
         }
         if (reordered) out.sortByDescending { it.date }
-        return fill_mms_snippets(out).map { it.copy(snippet = cap_snippet(it.snippet)) }.filter { !it.has_draft || it.message_count != 0 || it.snippet.isNotBlank() }
+        return fill_latest_snippets(out).map { it.copy(snippet = cap_snippet(it.snippet)) }.filter { !it.has_draft || it.message_count != 0 || it.snippet.isNotBlank() }
     }
 
     fun keep_thread_date(thread_id: Long) {
@@ -409,24 +414,26 @@ class SmsRepository(
         return out
     }
 
-    private fun fill_mms_snippets(list: ArrayList<Conversation>): List<Conversation> {
-        val blank = list.filter { it.snippet.isBlank() && !it.has_draft }
-        if (blank.isEmpty()) return list
+    private fun fill_latest_snippets(list: ArrayList<Conversation>): List<Conversation> {
+        val failed_mms = failed_mms_threads()
+        val unclear = list.filter { !it.has_draft && (it.snippet.isBlank() || it.last_box == MessageBox.failed || it.thread_id in failed_mms) }
+        if (unclear.isEmpty()) return list
         val resolved = HashMap<Long, SnippetEntry>()
         val pending = ArrayList<Conversation>()
-        blank.forEach { conversation ->
+        unclear.forEach { conversation ->
             val cached = snippet_cache[conversation.thread_id]
             if (cached != null && cached.stamp == snippet_stamp(conversation)) resolved[conversation.thread_id] = cached else pending.add(conversation)
         }
         if (pending.isNotEmpty()) {
             compute_snippets(pending).forEach { (thread_id, entry) ->
-                snippet_cache[thread_id] = entry
+                if (entry.is_settled) snippet_cache[thread_id] = entry else snippet_cache.remove(thread_id)
                 resolved[thread_id] = entry
             }
         }
         if (resolved.isEmpty()) return list
         return list.mapNotNull { conversation ->
             val entry = resolved[conversation.thread_id] ?: return@mapNotNull conversation
+            if (entry.is_empty && conversation.snippet.isNotBlank()) return@mapNotNull conversation
             if (entry.is_empty && !keeps_blank_conversation(conversation.has_draft, conversation.message_count, entry.blank_rows)) return@mapNotNull null
             conversation.copy(
                 snippet = entry.snippet,
@@ -436,7 +443,15 @@ class SmsRepository(
         }
     }
 
-    private fun snippet_stamp(conversation: Conversation): String = "${conversation.date}:${conversation.message_count}"
+    private fun failed_mms_threads(): Set<Long> {
+        val out = HashSet<Long>()
+        query(Telephony.Mms.CONTENT_URI, arrayOf(Telephony.Mms.THREAD_ID), "${Telephony.Mms.MESSAGE_BOX}=${MmsStore.box_failed}", null, null) { cursor ->
+            while (cursor.moveToNext()) out.add(cursor.getLong(0))
+        }
+        return out
+    }
+
+    private fun snippet_stamp(conversation: Conversation): String = "${conversation.date}:${conversation.message_count}:${conversation.failed_count}"
 
     private fun compute_snippets(pending: List<Conversation>): Map<Long, SnippetEntry> {
         val batched_sms = batched_latest_sms(pending)
@@ -545,7 +560,7 @@ class SmsRepository(
         if (row.message_type == MmsPduConstants.message_type_notification_ind) {
             return SnippetEntry(stamp, summary.text, if (summary.text.isEmpty()) mms_notification_type else null, box)
         }
-        if (!summary.renderable) return null
+        if (!summary.renderable) return if (box == MessageBox.failed) SnippetEntry(stamp, "", null, box) else null
         val text = if (summary.text.isEmpty() && summary.unsupported) label(R.string.mms_unsupported_message) else summary.text
         return SnippetEntry(stamp, text, summary.attachment_type, box)
     }
